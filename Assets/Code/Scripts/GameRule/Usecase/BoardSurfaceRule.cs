@@ -12,6 +12,8 @@ public class BoardSurfaceRule : IBoard
 
     public int BorderHeight => _borderHeight + _gridSize.y / 2;
 
+    public int Result => _borderHeight;
+
     [HideInInspector] public Color DefaultColor = Color.white;
     [HideInInspector] public Color Player1Color = Color.red;
     [HideInInspector] public Color Player2Color = Color.blue;

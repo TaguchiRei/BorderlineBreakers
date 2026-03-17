@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UsefulAttribute;
 
 /// <summary>
 /// ターン全体の処理を纏めるクラス
@@ -86,6 +85,24 @@ public class TurnRule : IUpdateRule, ITurnManagement
     //ターンが終了した時に実行する
     private void OnEndTurn(RuleState state = default)
     {
+        if (_turnCount >= _turnLimit)
+        {
+            var result = _boardSurfaceRule.Result;
+
+            switch (result)
+            {
+                case 0:
+                    OnGameEndAction?.Invoke(RuleState.Draw);
+                    return;
+                case > 0:
+                    OnGameEndAction?.Invoke(RuleState.Player1Win);
+                    return;
+                case < 0:
+                    OnGameEndAction?.Invoke(RuleState.Player2Win);
+                    return;
+            }
+        }
+
         Debug.Log("End Turn");
         _timeRule.Stop();
         _deckRule.EndTurn();
@@ -113,7 +130,10 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     public void TestMoveBorder(bool isUp)
     {
-        _boardSurfaceRule.MoveBorder(isUp);
+        if (!_boardSurfaceRule.MoveBorder(isUp))
+        {
+            OnGameEndAction?.Invoke(isUp ? RuleState.Player1Perfect : RuleState.Player2Perfect);
+        }
     }
 #endif
 }
