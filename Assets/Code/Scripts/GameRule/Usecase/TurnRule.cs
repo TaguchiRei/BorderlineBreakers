@@ -7,6 +7,7 @@ using UnityEngine;
 [Serializable]
 public class TurnRule : IUpdateRule, ITurnManagement
 {
+    public TurnState CurrentTurn => _turnState;
     public RuleState State { get; }
     public event Action<RuleState> OnGameEndAction;
     [SerializeField] private int _turnLimit = 15;
@@ -34,12 +35,12 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _boardSurfaceRule.Player2Color = _player2Color;
         _deckRule.Player1Color = _player1Color;
         _deckRule.Player2Color = _player2Color;
-        
+
         ServiceLocator.Instance.Register<ITurnManagement>(this);
 
         //開始演出を入れるならここから下を分離する
-        _deckRule.StartGame();
         _boardSurfaceRule.Start();
+        _deckRule.StartGame();
         _timeRule.OnGameEndAction += OnEndTurn;
         _timeRule.StartGame();
     }
@@ -154,4 +155,6 @@ public interface ITurnManagement
     void SetCard(Vector2Int[] positions);
 
     void ClearBoard();
+
+    TurnState CurrentTurn { get; }
 }

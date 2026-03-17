@@ -11,45 +11,56 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     IPointerUpHandler, IDragHandler
 {
     [SerializeField] private Image cardImage;
-
     [SerializeField] private Image cardBackImage;
-
     [SerializeField] private Text cardText;
-
     [SerializeField] private GridLayoutGroup cardPaintArea;
-
     [SerializeField] private GameObject tilePrefab;
 
-    [Header("表示アニメーションの設定")] [SerializeField]
-    private float openDuration = 0.6f;
-
+    [Header("表示アニメーションの設定")]
+    [SerializeField] private float openDuration = 0.6f;
     [SerializeField] private Ease openEase = Ease.InOutSine;
 
-    [Header("ホバー時の設定")] [SerializeField] private Ease hoverEase = Ease.InOutSine;
-
+    [Header("ホバー時の設定")]
+    [SerializeField] private Ease hoverEase = Ease.InOutSine;
     [SerializeField] private float hoverDuration = 0.25f;
-
     [SerializeField] private float hoverScale = 1.1f;
 
     [SerializeField] private Color _canDropColor = Color.green;
     [SerializeField] private Color _cantDropColor = Color.black;
 
-    [Header("ドラック＆ドロップの設定")] [SerializeField]
-    private Ease returnEase = Ease.OutBack;
-
+    [Header("ドラック＆ドロップの設定")]
+    [SerializeField] private Ease returnEase = Ease.OutBack;
     [SerializeField] private float returnDuration = 0.3f;
 
+    private TurnState _currentTurn;
     private RectTransform _rectTransform;
     private Transform _originalParent;
     private CanvasGroup _canvasGroup;
     private CanvasGroup _cardWindowGroup;
     private Canvas _canvas;
     private CardData _cardData;
-    private Image[,] _tiles;
     private Tweener returnTween;
-    private GridTile[] _previewTiles;
+
+    private IBoard _iBoardInstance;
+
     private bool _isDragging;
-    private bool _canDrop;
+
+    // --- キャッシュ系 ---
+    private readonly List<RaycastResult> _raycastResults = new();
+    private PointerEventData _pointerData;
+
+    private GridTile[] _previewTiles;
+    private readonly List<GridTile> _lastPreviewTiles = new();
+    private readonly List<(GridTile, bool)> _colorTiles = new();
+
+    private static Vector2Int[] _checkPositions =
+    {
+        new(0, 0),
+        new(0, 1),
+        new(0, -1),
+        new(-1, 0),
+        new(1, 0)
+    };
 
     private void Awake()
     {
@@ -57,6 +68,8 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         _rectTransform = GetComponent<RectTransform>();
         _canvasGroup = GetComponent<CanvasGroup>();
         _cardWindowGroup = cardPaintArea.GetComponent<CanvasGroup>();
+
+        _pointerData = new PointerEventData(EventSystem.current);
     }
 
     private void Start()
@@ -66,20 +79,24 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     private void ToggleInteraction(bool enable)
     {
-        if (_canvasGroup != null)
-        {
-            _canvasGroup.blocksRaycasts = enable;
-            _canvasGroup.interactable = enable;
-        }
+        _canvasGroup.blocksRaycasts = enable;
+        _canvasGroup.interactable = enable;
     }
 
     public void Init(CardData cardData, Color color = default)
     {
+        ServiceLocator.Instance.Get<ITurnManagement>(out var turn);
+        ServiceLocator.Instance.Get(out _iBoardInstance);
+
+        _currentTurn = turn.CurrentTurn;
         _cardData = cardData;
+
         cardImage.sprite = cardData.CardDesign;
         cardText.text = cardData.CardName;
+
         var grid = cardData.grid;
         cardPaintArea.constraintCount = grid.width;
+
         var cardWindow = new Image[grid.width, grid.height];
 
         for (int i = 0; i < grid.width * grid.height; i++)
@@ -94,13 +111,9 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         FlipY();
     }
 
-    /// <summary>
-    /// Y軸を中心に180度回転するアニメーションを再生
-    /// </summary>
     private void FlipY()
     {
-        // 前のTweenをキャンセルして初期状態にリセット
-        _rectTransform.DOKill();
+        _rectTransform.DOKill(true);
         _rectTransform.localEulerAngles = new Vector3(0f, 180f, 0f);
 
         _rectTransform
@@ -111,13 +124,13 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 float y = _rectTransform.localEulerAngles.y;
                 cardBackImage.enabled = y > 90f && y < 270f;
             })
-            .OnComplete(() =>
-                ToggleInteraction(true));
+            .OnComplete(() => ToggleInteraction(true));
     }
 
     private static void SetTileColor(Image[,] images, CardData cardData, Color mainColor, Color subColor)
     {
         var grid = cardData.grid;
+
         for (int i = 0; i < grid.width * grid.height; i++)
         {
             int x = i % grid.width;
@@ -141,8 +154,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     public void OnPointerDown(PointerEventData eventData)
     {
         _isDragging = true;
-        // 元の親とインデックスを記憶
-        //TODO: カードがドラックされた時、見た目をプレビュー表示に変える
+
         _canvasGroup.DOFade(0f, 0.1f).SetEase(Ease.InSine);
         _cardWindowGroup.DOFade(0.25f, 0.1f).SetEase(Ease.InSine);
 
@@ -155,73 +167,88 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     public void OnDrag(PointerEventData eventData)
     {
-        //TODO: フィールド上にカードが移動された時、プレビューをスナップする
+        _pointerData.position = eventData.position;
 
+        _raycastResults.Clear();
+        EventSystem.current.RaycastAll(_pointerData, _raycastResults);
 
-        Vector2 mousePos = Mouse.current.position.ReadValue();
-        var results = new List<RaycastResult>();
-        var pointerData = new PointerEventData(EventSystem.current)
+        if (_raycastResults.Count > 0 &&
+            _raycastResults[0].gameObject.TryGetComponent<GridTile>(out var gridTile))
         {
-            position = mousePos,
-        };
-
-        EventSystem.current.RaycastAll(pointerData, results);
-
-        if (results.Count > 0)
-        {
-            var hasGridTile = results[0].gameObject.TryGetComponent<GridTile>(out var gridTile);
-
-            if (!hasGridTile) return;
-
-            ServiceLocator.Instance.Get<IBoard>(out var instance);
-
             if (_previewTiles == null)
             {
                 _previewTiles = gridTile.transform.parent.GetComponentsInChildren<GridTile>();
             }
 
-            foreach (var grid in _previewTiles)
+            // 前回のプレビューをクリア
+            foreach (var tile in _lastPreviewTiles)
             {
-                grid.TogglePreview(false, Color.clear);
+                tile.TogglePreview(false, Color.clear);
             }
+            _lastPreviewTiles.Clear();
 
             var gridPos = gridTile.GridPosition;
-            bool canDrop = false;
 
-            List<GridTile> colorTiles = new();
+            bool canDrop = false;
+            bool outside = false;
+
+            _colorTiles.Clear();
+
             for (int x = 0; x < _cardData.grid.width; x++)
             {
                 for (int y = 0; y < _cardData.grid.height; y++)
                 {
-                    if (gridPos.x + x >= instance.GridSize.x || gridPos.y + y >= instance.GridSize.y)
+                    int boardX = gridPos.x + x;
+                    int boardY = gridPos.y + y;
+
+                    if (boardX >= _iBoardInstance.GridSize.x || boardY >= _iBoardInstance.GridSize.y)
                     {
-                        canDrop = false;
+                        outside = true;
                         continue;
                     }
 
-                    var grid = _previewTiles[gridPos.x + x + (gridPos.y + y) * instance.GridSize.x];
-                    var hasTileData = _cardData.grid.Get(x, y);
-                    grid.TogglePreview(hasTileData, hasTileData ? Color.red : Color.clear);
+                    var grid = _previewTiles[boardX + boardY * _iBoardInstance.GridSize.x];
+                    bool hasTile = _cardData.grid.Get(x, y);
+
+                    _colorTiles.Add((grid, hasTile));
+
+                    if (hasTile && !canDrop)
+                    {
+                        if (_iBoardInstance.BoardState[boardX, boardY] == _currentTurn)
+                        {
+                            canDrop = true;
+                        }
+                    }
                 }
+            }
+
+            var color = canDrop ? _canDropColor : _cantDropColor;
+
+            foreach (var (tile, hasTile) in _colorTiles)
+            {
+                tile.TogglePreview(hasTile, hasTile ? color : Color.clear);
+                if (hasTile) _lastPreviewTiles.Add(tile);
             }
         }
 
-        _rectTransform.anchoredPosition += eventData.delta / _canvas.scaleFactor;
+        var pos = _rectTransform.anchoredPosition;
+        pos += eventData.delta / _canvas.scaleFactor;
+        _rectTransform.anchoredPosition = pos;
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
         _isDragging = false;
-        //TODO: ドロップ先に配置可能かどうかを判定して、配置可能ならドロップ先のGridに移動、配置不可能なら元の位置に戻す
-        foreach (var grid in _previewTiles)
-        {
-            grid.TogglePreview(false, Color.clear);
-        }
 
-        var paintGroup = cardPaintArea.GetComponent<CanvasGroup>();
-        paintGroup.alpha = 1f;
+        foreach (var tile in _lastPreviewTiles)
+        {
+            tile.TogglePreview(false, Color.clear);
+        }
+        _lastPreviewTiles.Clear();
+
         _canvasGroup.DOFade(1f, 0.1f).SetEase(Ease.InSine);
         transform.DOScale(Vector3.one, hoverDuration).SetEase(hoverEase);
+
         ReturnToOrigin();
     }
 
@@ -234,7 +261,6 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             .SetEase(returnEase)
             .OnComplete(() =>
             {
-                // アニメーション完了後にGridに戻す
                 transform.SetParent(_originalParent);
                 ToggleInteraction(true);
             });
