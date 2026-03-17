@@ -234,6 +234,8 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         bool canDrop = false;
         bool outside = false;
+        bool partiallyOnSide = false;
+        int borderY = _iBoardInstance.BorderHeight;
 
         _colorTiles.Clear();
 
@@ -264,7 +266,19 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
                 _colorTiles.Add((grid, hasTile));
 
-                if (!hasTile || canDrop) continue;
+                if (!hasTile) continue;
+
+                // ボーダー制限チェック: 少なくとも1マスは自陣側(またはボーダーライン上)にあること
+                if (_currentTurn == TurnState.Player1)
+                {
+                    if (boardY <= borderY) partiallyOnSide = true;
+                }
+                else
+                {
+                    if (boardY >= borderY) partiallyOnSide = true;
+                }
+
+                if (canDrop) continue;
 
                 //タイルが存在し、まだcanDropがfalseの場合
                 foreach (var offset in CheckPositions)
@@ -290,7 +304,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             }
         }
 
-        _canDrop = canDrop & !outside;
+        _canDrop = canDrop & !outside & partiallyOnSide;
 
         var color = _canDrop ? _canDropColor : _cantDropColor;
 

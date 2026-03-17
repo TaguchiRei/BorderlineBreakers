@@ -44,6 +44,11 @@ public class DeckRule : IDeckRule
         _handRule.StartGame();
     }
 
+    public CardData GetCardInHand(int id)
+    {
+        return Player1Turn ? _player1Deck[id] : _player2Deck[id];
+    }
+
     public void RemoveToDeck(int id)
     {
         if (Player1Turn)
@@ -71,10 +76,11 @@ public class DeckRule : IDeckRule
             _player2Used.Remove(cardData);
         }
     }
-    }
+}
 
-    public interface IDeckRule
-    {
+public interface IDeckRule
+{
+    CardData GetCardInHand(int id);
     void RemoveToDeck(int id);
     void ReturnToDeck(CardData cardData, ColorState owner);
-    }
+}
