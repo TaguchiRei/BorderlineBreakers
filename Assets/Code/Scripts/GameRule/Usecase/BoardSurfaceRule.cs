@@ -5,9 +5,11 @@ using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 [Serializable]
-public class BoardSurfaceRule
+public class BoardSurfaceRule : IBoard
 {
-    public RuleState State { get; private set; }
+    public Vector2Int GridSize => _gridSize;
+    public ColorState[,] BoardState => _colorStates;
+
     [HideInInspector] public Color DefaultColor = Color.white;
     [HideInInspector] public Color Player1Color = Color.red;
     [HideInInspector] public Color Player2Color = Color.blue;
@@ -60,6 +62,8 @@ public class BoardSurfaceRule
                 _board[x, y] = obj.GetComponent<Image>();
             }
         }
+
+        ServiceLocator.Instance.Register<IBoard>(this);
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(_rotationPanel);
 
@@ -197,6 +201,12 @@ public class BoardSurfaceRule
                 return ColorState.Player2;
         }
     }
+}
+
+public interface IBoard
+{
+    Vector2Int GridSize { get; }
+    ColorState[,] BoardState { get; }
 }
 
 public enum ColorState
