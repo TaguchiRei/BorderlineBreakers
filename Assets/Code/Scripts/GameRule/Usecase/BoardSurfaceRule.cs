@@ -66,34 +66,52 @@ public class BoardSurfaceRule
         var upper = _board[0, 0].gameObject.GetComponent<RectTransform>().anchoredPosition.y;
         var lower = _board[0, 1].gameObject.GetComponent<RectTransform>().anchoredPosition.y;
 
-        Debug.Log($"upper: {upper}, lower: {lower}");
         var middleY = upper - lower;
 
         _borderMoveLength = Mathf.Abs(middleY);
         _borderBasePosition = _borderLineRect.anchoredPosition;
     }
 
-    public void MoveBorder(bool isUp)
+    /// <summary>
+    /// ボーダーを動かす。動かせた場合はtrue、それ以上動かせない場合はfalseを返す
+    /// </summary>
+    /// <param name="isUp"></param>
+    /// <returns></returns>
+    public bool MoveBorder(bool isUp)
     {
         Debug.Log($"Move Border {isUp} {_borderHeight}");
         if (isUp)
         {
-            _borderHeight++;
+            if ((_gridSize.y / 2) - 1 > _borderHeight)
+            {
+                _borderHeight++;
+            }
+            else
+            {
+                return false;
+            }
         }
         else
         {
-            _borderHeight--;
+            if (-(_gridSize.y / 2) + 1 < _borderHeight)
+            {
+                _borderHeight--;
+            }
+            else
+            {
+                return false;
+            }
         }
 
         // 目標Y座標を計算
         float targetY = _borderBasePosition.y + (_borderMoveLength * _borderHeight);
-        Debug.Log($"targetY{targetY}");
 
         // 現在のXは維持
         Vector2 targetPos = new Vector2(_borderLineRect.anchoredPosition.x, targetY);
 
         // Tween実行
         _borderLineRect.DOAnchorPos(targetPos, _borderMoveDuration).SetEase(_borderEase);
+        return true;
     }
 
     public void TurnChange(TurnState state)
@@ -158,6 +176,38 @@ public class BoardSurfaceRule
             case ColorState.Player2:
                 _board[position.x, position.y].color = Player2Color;
                 break;
+        }
+    }
+
+    /// <summary>
+    /// 隣接数が最も多いプレイヤーを取得するメソッド
+    /// </summary>
+    /// <returns></returns>
+    public ColorState GetMostTouchPlayer()
+    {
+        var checkHeight = (_gridSize.y / 2) + _borderHeight;
+
+        var counter = 0;
+        for (int i = 0; i < _gridSize.x; i++)
+        {
+            if (_colorState[i, checkHeight] == ColorState.Player1)
+            {
+                counter++;
+            }
+            else if (_colorState[i, checkHeight] == ColorState.Player2)
+            {
+                counter--;
+            }
+        }
+
+        switch (counter)
+        {
+            case 0:
+                return ColorState.None;
+            case > 0:
+                return ColorState.Player1;
+            case < 0:
+                return ColorState.Player2;
         }
     }
 }
