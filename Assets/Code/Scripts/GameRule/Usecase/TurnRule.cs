@@ -21,13 +21,13 @@ public class TurnRule : IUpdateRule
 
     public void StartGame()
     {
+        _boardSurfaceRule.Start();
         _turnCount = 0;
         _turnState = TurnState.Player1;
     }
 
     public void Pause()
     {
-        
     }
 
     public void Resume()

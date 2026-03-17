@@ -432,7 +432,11 @@ MonoBehaviour:
         _timeRule:
           _timeLimit: 20
         _boardSurfaceRule:
-          _tilePrefab: {fileID: 0}
+          _gridSize: {x: 10, y: 20}
+          _tilePrefab: {fileID: 2940735169840458256, guid: de2e07868ef67174ab976dd841c8a95f, type: 3}
+          _gridPanel: {fileID: 1803680264}
+          _ease: 27
+          _rotateDuration: 0.5
 --- !u!1 &1803680260
 GameObject:
   m_ObjectHideFlags: 0
