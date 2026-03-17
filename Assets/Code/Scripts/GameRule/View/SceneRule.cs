@@ -8,7 +8,7 @@ public class SceneRule : MonoBehaviour
 {
     [SerializeField] private bool _isUp;
     [SerializeReference, SubclassSelector] private IRule[] _rules;
-
+    
     private Action _updates;
 
     private void Start()

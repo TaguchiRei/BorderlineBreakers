@@ -7,10 +7,7 @@
     <list default="true" id="ac8af4d2-dd93-4376-b700-f9da7f950995" name="変更" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.gogo-no-goucha/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.gogo-no-goucha/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/BoardSurfaceRule.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/BoardSurfaceRule.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/CardHandRule.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/CardHandRule.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/DeckRule.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/DeckRule.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/TurnRule.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/TurnRule.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Level/DevelopScenes/TestScene.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Level/DevelopScenes/TestScene.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/View/SceneRule.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/View/SceneRule.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -22,6 +19,7 @@
   </component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/DeckRule.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/Code/Scripts/GlobalService/ServiceLocator.cs" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 7
@@ -36,7 +34,7 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "feature/ingame/gameroop",
+    "git-widget-placeholder": "feature/global/ServiceLocator",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",

@@ -29,7 +29,7 @@ public class BoardSurfaceRule
     [SerializeField] private RectTransform _rotationPanel;
 
     private Image[,] _board;
-    private ColorState[,] _colorState;
+    private ColorState[,] _colorStates;
     private Sequence _currentSequence;
 
     private int _borderHeight;
@@ -48,7 +48,7 @@ public class BoardSurfaceRule
         }
 
         _board = new Image[_gridSize.x, _gridSize.y];
-        _colorState = new ColorState[_gridSize.x, _gridSize.y];
+        _colorStates = new ColorState[_gridSize.x, _gridSize.y];
         _gridPanel.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         _gridPanel.constraintCount = _gridSize.x;
 
@@ -150,7 +150,7 @@ public class BoardSurfaceRule
 
     public void ChangeColor(Vector2Int position, ColorState colorState)
     {
-        _colorState[position.x, position.y] = colorState;
+        _colorStates[position.x, position.y] = colorState;
 
         switch (colorState)
         {
@@ -177,11 +177,11 @@ public class BoardSurfaceRule
         var counter = 0;
         for (int i = 0; i < _gridSize.x; i++)
         {
-            if (_colorState[i, checkHeight] == ColorState.Player1)
+            if (_colorStates[i, checkHeight] == ColorState.Player1)
             {
                 counter++;
             }
-            else if (_colorState[i, checkHeight] == ColorState.Player2)
+            else if (_colorStates[i, checkHeight] == ColorState.Player2)
             {
                 counter--;
             }
