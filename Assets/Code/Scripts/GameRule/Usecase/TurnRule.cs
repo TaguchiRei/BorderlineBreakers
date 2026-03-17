@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UsefulAttribute;
 
 /// <summary>
 /// ターン全体の処理を纏めるクラス
@@ -21,13 +22,13 @@ public class TurnRule : IUpdateRule
 
     public void StartGame()
     {
+        _boardSurfaceRule.Start();
         _turnCount = 0;
         _turnState = TurnState.Player1;
     }
 
     public void Pause()
     {
-        
     }
 
     public void Resume()
@@ -47,8 +48,16 @@ public class TurnRule : IUpdateRule
     private void OnEndTurn()
     {
         _turnCount++;
-        _turnState = (TurnState)(_turnCount / 2);
+        _turnState = (TurnState)(_turnCount % 2);
         _timeRule.StartGame();
+    }
+
+    private int testInt = 0;
+    
+    public void TurnRuleTest()
+    {
+        testInt++;
+        _boardSurfaceRule.TurnChange((TurnState)(testInt %= 2));
     }
 }
 
