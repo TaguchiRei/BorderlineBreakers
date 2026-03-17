@@ -10,6 +10,8 @@ public class BoardSurfaceRule : IBoard
     public Vector2Int GridSize => _gridSize;
     public ColorState[,] BoardState => _colorStates;
 
+    public int BorderHeight => _borderHeight + _gridSize.y / 2;
+
     [HideInInspector] public Color DefaultColor = Color.white;
     [HideInInspector] public Color Player1Color = Color.red;
     [HideInInspector] public Color Player2Color = Color.blue;
@@ -208,6 +210,8 @@ public interface IBoard
 {
     Vector2Int GridSize { get; }
     ColorState[,] BoardState { get; }
+
+    int BorderHeight { get; }
 }
 
 public enum ColorState
