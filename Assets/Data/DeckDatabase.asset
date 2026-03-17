@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a57aa98e9f6187b4e9f3edcd9e60164f, type: 3}
+  m_Name: DeckDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::DeckTemplateDatabase
+  deckTemplates:
+  - Name: Test
+    cards:
+    - {fileID: 11400000, guid: 51d33a90faa361a43808b7a19e4acdb5, type: 2}
+    - {fileID: 11400000, guid: d43c71d4962a86747b1527e30259bda8, type: 2}
