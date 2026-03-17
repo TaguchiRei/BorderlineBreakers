@@ -6,6 +6,7 @@ using UsefulAttribute;
 
 public class SceneRule : MonoBehaviour
 {
+    [SerializeField] private bool _isUp;
     [SerializeReference, SubclassSelector] private IRule[] _rules;
 
     private Action _updates;
@@ -55,6 +56,18 @@ public class SceneRule : MonoBehaviour
             if (rule is TurnRule turnRule)
             {
                 turnRule.TurnRuleTest();
+            }
+        }
+    }
+
+    [MethodExecutor("TestMoveBorder")]
+    public void TestMoveBorder()
+    {
+        foreach (var rule in _rules)
+        {
+            if (rule is TurnRule turnRule)
+            {
+                turnRule.TestMoveBorder(_isUp);
             }
         }
     }

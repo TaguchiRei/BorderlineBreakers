@@ -12,23 +12,40 @@ public class BoardSurfaceRule
     [HideInInspector] public Color Player1Color = Color.red;
     [HideInInspector] public Color Player2Color = Color.blue;
 
-    [SerializeField] private Vector2Int _gridSize;
+    [Header("GridSetting & RotationSettings")] [SerializeField]
+    private Vector2Int _gridSize;
+
     [SerializeField] private GameObject _tilePrefab;
     [SerializeField] private GridLayoutGroup _gridPanel;
     [SerializeField] private Ease _ease = Ease.OutBack;
     [SerializeField] private float _rotateDuration = 0.5f;
 
+    [Header("BorderLineSetting"), SerializeField]
+    private RectTransform _borderLineRect;
+
+    [SerializeField] private float _borderMoveDuration;
+    [SerializeField] private Ease _borderEase = Ease.OutBack;
 
     private Image[,] _board;
     private ColorState[,] _colorState;
     private Sequence _currentSequence;
     private RectTransform _rect;
 
+    private int _borderHeight = 0;
+    private Vector2 _borderBasePosition;
+    private float _borderMoveLength;
+
     /// <summary>
     /// ゲーム開始時に一度だけ呼ぶ
     /// </summary>
     public void Start()
     {
+        if (_gridSize.y % 2 == 0)
+        {
+            Debug.LogError("Grid size のYは奇数でなければいけません");
+            _gridSize = new(_gridSize.x, _gridSize.y + 1);
+        }
+
         _rect = _gridPanel.gameObject.GetComponent<RectTransform>();
         _board = new Image[_gridSize.x, _gridSize.y];
         _colorState = new ColorState[_gridSize.x, _gridSize.y];
@@ -43,8 +60,59 @@ public class BoardSurfaceRule
                 _board[x, y] = obj.GetComponent<Image>();
             }
         }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(_rect);
+
+        var upper = _board[0, 0].gameObject.GetComponent<RectTransform>().anchoredPosition.y;
+        var lower = _board[0, 1].gameObject.GetComponent<RectTransform>().anchoredPosition.y;
+
+        var middleY = upper - lower;
+
+        _borderMoveLength = Mathf.Abs(middleY);
+        _borderBasePosition = _borderLineRect.anchoredPosition;
     }
 
+    /// <summary>
+    /// ボーダーを動かす。動かせた場合はtrue、それ以上動かせない場合はfalseを返す
+    /// </summary>
+    /// <param name="isUp"></param>
+    /// <returns></returns>
+    public bool MoveBorder(bool isUp)
+    {
+        Debug.Log($"Move Border {isUp} {_borderHeight}");
+        if (isUp)
+        {
+            if ((_gridSize.y / 2) - 1 > _borderHeight)
+            {
+                _borderHeight++;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        else
+        {
+            if (-(_gridSize.y / 2) + 1 < _borderHeight)
+            {
+                _borderHeight--;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        // 目標Y座標を計算
+        float targetY = _borderBasePosition.y + (_borderMoveLength * _borderHeight);
+
+        // 現在のXは維持
+        Vector2 targetPos = new Vector2(_borderLineRect.anchoredPosition.x, targetY);
+
+        // Tween実行
+        _borderLineRect.DOAnchorPos(targetPos, _borderMoveDuration).SetEase(_borderEase);
+        return true;
+    }
 
     public void TurnChange(TurnState state)
     {
@@ -108,6 +176,38 @@ public class BoardSurfaceRule
             case ColorState.Player2:
                 _board[position.x, position.y].color = Player2Color;
                 break;
+        }
+    }
+
+    /// <summary>
+    /// 隣接数が最も多いプレイヤーを取得するメソッド
+    /// </summary>
+    /// <returns></returns>
+    public ColorState GetMostTouchPlayer()
+    {
+        var checkHeight = (_gridSize.y / 2) + _borderHeight;
+
+        var counter = 0;
+        for (int i = 0; i < _gridSize.x; i++)
+        {
+            if (_colorState[i, checkHeight] == ColorState.Player1)
+            {
+                counter++;
+            }
+            else if (_colorState[i, checkHeight] == ColorState.Player2)
+            {
+                counter--;
+            }
+        }
+
+        switch (counter)
+        {
+            case 0:
+                return ColorState.None;
+            case > 0:
+                return ColorState.Player1;
+            case < 0:
+                return ColorState.Player2;
         }
     }
 }
