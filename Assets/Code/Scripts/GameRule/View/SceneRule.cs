@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using NUnit.Framework;
 using UnityEngine;
+using UsefulAttribute;
 
 public class SceneRule : MonoBehaviour
 {
@@ -41,6 +43,18 @@ public class SceneRule : MonoBehaviour
             {
                 rule.Stop();
                 ruleStates.Add(rule.State);
+            }
+        }
+    }
+
+    [MethodExecutor("TestRotate")]
+    public void Hoge()
+    {
+        foreach (var rule in _rules)
+        {
+            if (rule is TurnRule turnRule)
+            {
+                turnRule.TurnRuleTest();
             }
         }
     }

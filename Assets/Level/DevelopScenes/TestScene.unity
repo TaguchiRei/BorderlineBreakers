@@ -432,7 +432,7 @@ MonoBehaviour:
         _timeRule:
           _timeLimit: 20
         _boardSurfaceRule:
-          _gridSize: {x: 10, y: 20}
+          _gridSize: {x: 5, y: 11}
           _tilePrefab: {fileID: 2940735169840458256, guid: de2e07868ef67174ab976dd841c8a95f, type: 3}
           _gridPanel: {fileID: 1803680264}
           _ease: 27
@@ -470,10 +470,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 595779137}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 300, y: 450}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1803680262
 MonoBehaviour:
@@ -526,15 +526,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GridLayoutGroup
   m_Padding:
-    m_Left: 0
+    m_Left: 40
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 0
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 100, y: 100}
-  m_Spacing: {x: 0, y: 0}
+  m_CellSize: {x: 60, y: 60}
+  m_Spacing: {x: -20, y: -20}
   m_Constraint: 0
   m_ConstraintCount: 2
 --- !u!1 &2139568023

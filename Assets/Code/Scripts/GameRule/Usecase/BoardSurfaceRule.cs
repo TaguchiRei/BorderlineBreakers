@@ -18,6 +18,7 @@ public class BoardSurfaceRule
     [SerializeField] private float _rotateDuration = 0.5f;
 
     private Image[,] _board;
+    private Sequence _currentSequence;
     private RectTransform _rect;
 
     /// <summary>
@@ -40,27 +41,49 @@ public class BoardSurfaceRule
         }
     }
 
-    private int i = 0;
 
-    [MethodExecutor("TestMethod")]
-    private void Test()
+    public void TurnChange(TurnState state)
     {
-        i++;
-        i %= 2;
-        TurnChange((TurnState)i);
-    }
+        if (_currentSequence != null && _currentSequence.IsActive())
+        {
+            _currentSequence.Complete();
+        }
 
-    private void TurnChange(TurnState state)
-    {
-        Sequence seq = DOTween.Sequence();
+        float currentZ = _rect.localEulerAngles.z;
+        float targetBase = (state == TurnState.Player1) ? 0f : 180f;
 
-        // 半回転
-        seq.Join(
-            _rect.DOLocalRotate(new Vector3(0, 0, 180f), _rotateDuration, RotateMode.FastBeyond360)
+        // すでに同じ角度なら何もしない
+        if (Mathf.Approximately(currentZ % 360f, targetBase))
+            return;
+
+        float direction = 1f; // ←ここを -1 にすると反時計回り固定
+
+        float targetZ;
+
+        if (direction > 0)
+        {
+            // 時計回りのみ
+            float delta = (targetBase - currentZ + 360f) % 360f;
+            targetZ = currentZ + delta;
+        }
+        else
+        {
+            // 反時計回りのみ
+            float delta = (currentZ - targetBase + 360f) % 360f;
+            targetZ = currentZ - delta;
+        }
+
+        _currentSequence = DOTween.Sequence();
+
+        _currentSequence.Join(
+            _rect.DOLocalRotate(
+                new Vector3(0, 0, targetZ),
+                _rotateDuration,
+                RotateMode.FastBeyond360
+            )
         ).SetEase(_ease);
 
-        // スケールの変化
-        seq.Join(
+        _currentSequence.Join(
             _rect.DOScale(1.5f, _rotateDuration / 2)
                 .SetLoops(2, LoopType.Yoyo)
         ).SetEase(_ease);
