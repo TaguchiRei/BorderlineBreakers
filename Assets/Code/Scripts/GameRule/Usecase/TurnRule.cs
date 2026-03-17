@@ -38,6 +38,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _deckRule.Player2Color = _player2Color;
 
         ServiceLocator.Instance.Register<ITurnManagement>(this);
+        ServiceLocator.Instance.Register<IDeckRule>(_deckRule);
 
         //開始演出を入れるならここから下を分離する
         _boardSurfaceRule.Start();
@@ -68,7 +69,8 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     public void SetCard(List<Vector2Int> positions, int id)
     {
-        _deckRule.RemoveToDeck(id);
+        // 設置されたカードの情報を取得
+        CardData cardData = _deckRule.GetCardInHand(id);
 
         ColorState color;
         if (_turnState == TurnState.Player1)
@@ -82,10 +84,17 @@ public class TurnRule : IUpdateRule, ITurnManagement
             Debug.Log("Player 2 turn");
         }
 
+        // ボードの状態を更新
         foreach (var gridPos in positions)
         {
             _boardSurfaceRule.ChangeColor(gridPos, color);
         }
+
+        // カードを管理リストに登録
+        _boardSurfaceRule.RegisterPlacedCard(color, cardData, positions);
+
+        // デッキから削除
+        _deckRule.RemoveToDeck(id);
 
         OnEndTurn();
     }
@@ -125,6 +134,25 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _timeRule.Stop();
         _deckRule.EndTurn();
         _turnCount++;
+
+        // 一往復(2ターン)終了ごとにボーダー移動とカード除去を行う
+        if (_turnCount % 2 == 0)
+        {
+            // ボーダーライン上の占有状態を確認して移動
+            ColorState dominantPlayer = _boardSurfaceRule.GetMostTouchPlayer();
+            if (dominantPlayer == ColorState.Player1)
+            {
+                _boardSurfaceRule.MoveBorder(true); // P1側から遠ざける (Y+方向)
+            }
+            else if (dominantPlayer == ColorState.Player2)
+            {
+                _boardSurfaceRule.MoveBorder(false); // P2側から遠ざける (Y-方向)
+            }
+
+            // 条件を満たしたカードをデッキに戻す
+            _boardSurfaceRule.CheckAndRemoveCards(_deckRule);
+        }
+
         _turnState = (TurnState)(_turnCount % 2);
         _deckRule.Player1Turn = _turnState == TurnState.Player1;
 
