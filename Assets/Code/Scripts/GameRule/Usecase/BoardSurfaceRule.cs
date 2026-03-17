@@ -8,12 +8,16 @@ using Object = UnityEngine.Object;
 public class BoardSurfaceRule
 {
     public RuleState State { get; private set; }
+    [HideInInspector] public Color DefaultColor = Color.white;
+    [HideInInspector] public Color Player1Color = Color.red;
+    [HideInInspector] public Color Player2Color = Color.blue;
 
     [SerializeField] private Vector2Int _gridSize;
     [SerializeField] private GameObject _tilePrefab;
     [SerializeField] private GridLayoutGroup _gridPanel;
     [SerializeField] private Ease _ease = Ease.OutBack;
     [SerializeField] private float _rotateDuration = 0.5f;
+
 
     private Image[,] _board;
     private ColorState[,] _colorState;
@@ -91,7 +95,20 @@ public class BoardSurfaceRule
 
     public void ChangeColor(Vector2Int position, ColorState colorState)
     {
-        
+        _colorState[position.x, position.y] = colorState;
+
+        switch (colorState)
+        {
+            case ColorState.None:
+                _board[position.x, position.y].color = DefaultColor;
+                break;
+            case ColorState.Player1:
+                _board[position.x, position.y].color = Player1Color;
+                break;
+            case ColorState.Player2:
+                _board[position.x, position.y].color = Player2Color;
+                break;
+        }
     }
 }
 

@@ -16,6 +16,9 @@ public class TurnRule : IUpdateRule
 
     [SerializeField] private TimeRule _timeRule;
     [SerializeField] private BoardSurfaceRule _boardSurfaceRule;
+    [SerializeField] private Color _defaultColor = Color.white;
+    [SerializeField] private Color _player1Color = Color.red;
+    [SerializeField] private Color _player2Color = Color.blue;
 
     private TurnState _turnState;
     private int _turnCount;
@@ -25,6 +28,9 @@ public class TurnRule : IUpdateRule
         _boardSurfaceRule.Start();
         _turnCount = 0;
         _turnState = TurnState.Player1;
+        _boardSurfaceRule.DefaultColor = _defaultColor;
+        _boardSurfaceRule.Player1Color = _player1Color;
+        _boardSurfaceRule.Player2Color = _player2Color;
     }
 
     public void Pause()
@@ -53,7 +59,7 @@ public class TurnRule : IUpdateRule
     }
 
     private int testInt = 0;
-    
+
     public void TurnRuleTest()
     {
         testInt++;
