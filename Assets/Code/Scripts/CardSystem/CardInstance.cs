@@ -1,7 +1,9 @@
+using DG.Tweening;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class CardInstance : MonoBehaviour
+public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField]
     private Image cardImage;
@@ -14,6 +16,15 @@ public class CardInstance : MonoBehaviour
 
     [SerializeField]
     private GameObject cellPrefab;
+    
+    [SerializeField]
+    private Ease ease = Ease.InOutSine;
+    
+    [SerializeField]
+    private float scaleDuration = 0.25f;
+    
+    [SerializeField]
+    private float hoverScale = 1.1f;
 
     public void Init(CardData cardData)
     {
@@ -28,5 +39,15 @@ public class CardInstance : MonoBehaviour
             int y = i / grid.width;
             cell.GetComponent<Image>().color = grid.Get(x, y) ? Color.black : Color.white;
         }
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        transform.DOScale(Vector3.one * hoverScale, scaleDuration).SetEase(ease);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        transform.DOScale(Vector3.one, scaleDuration).SetEase(ease);
     }
 }
