@@ -18,12 +18,9 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     [SerializeField]
     private Text cardText;
-    
-    [SerializeField]
-    private GridLayoutGroup cardPaintArea;
 
     [SerializeField]
-    private GridLayoutGroup fieldGrid;
+    private GridLayoutGroup cardPaintArea;
 
     [SerializeField]
     private GameObject tilePrefab;
@@ -60,11 +57,8 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private CardData _cardData;
     private Image[,] _tiles;
     private Tweener returnTween;
-    private int _originalIndex;
+    private GridTile[] _previewTiles;
     private bool _isDragging;
-    private Vector2 _gridEdgePosition;
-    
-    private List<Vector2> _gridPositions = new List<Vector2>();
 
     private void Awake()
     {
@@ -96,7 +90,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         var grid = cardData.grid;
         cardPaintArea.constraintCount = grid.width;
         var cardWindow = new Image[grid.width, grid.height];
-        
+
         for (int i = 0; i < grid.width * grid.height; i++)
         {
             var cell = Instantiate(tilePrefab, cardPaintArea.transform);
@@ -159,22 +153,13 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         // 元の親とインデックスを記憶
         //TODO: カードがドラックされた時、見た目をプレビュー表示に変える
         _canvasGroup.DOFade(0f, 0.1f).SetEase(Ease.InSine);
+        _cardWindowGroup.DOFade(0.25f, 0.1f).SetEase(Ease.InSine);
 
         _originalParent = transform.parent;
         transform.SetParent(_canvas.transform);
 
         returnTween?.Kill();
         ToggleInteraction(false);
-    }
-
-    private void OnDrawGizmos()
-    {
-        if (_gridPositions == null) return;
-        Gizmos.color = Color.red;
-        foreach (var pos in _gridPositions)
-        {
-            Gizmos.DrawSphere(pos, 25f);
-        }
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -188,36 +173,42 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         {
             position = mousePos,
         };
-        
+
         EventSystem.current.RaycastAll(pointerData, results);
-        
+
         if (results.Count > 0)
         {
             var hasGridTile = results[0].gameObject.TryGetComponent<GridTile>(out var gridTile);
-            _cardWindowGroup.alpha = hasGridTile ? 0f : 1f;
-        
+
             if (hasGridTile)
             {
                 ServiceLocator.Instance.Get<IBoard>(out var instance);
-                _gridPositions = new();
-                
+
+                if (_previewTiles == null)
+                {
+                    _previewTiles = gridTile.transform.parent.GetComponentsInChildren<GridTile>();
+                }
+
+                foreach (var grid in _previewTiles)
+                {
+                    grid.TogglePreview(false, Color.clear);
+                }
+
                 var gridPos = gridTile.GridPosition;
-                var allGridPosition = gridTile.transform.parent.GetComponentsInChildren<RectTransform>();
                 for (int x = 0; x < _cardData.grid.width; x++)
                 {
                     for (int y = 0; y < _cardData.grid.height; y++)
                     {
-                        // カードのグリッドでtrueの部分をフィールドのグリッドに重ねる
-                        var tileIndex = (gridPos.x + x) + (gridPos.y + y) * instance.GridSize.x;
-                        
-                        if (!_cardData.grid.Get(x, y)) continue;
-                        var boardPos = allGridPosition[gridPos.x + x + (gridPos.y + y) * instance.GridSize.x].anchoredPosition;
-                        _gridPositions.Add(boardPos);
+                        if (gridPos.x + x >= instance.GridSize.x || gridPos.y + y >= instance.GridSize.y) continue;
+
+                        var grid = _previewTiles[gridPos.x + x + (gridPos.y + y) * instance.GridSize.x];
+                        var hasTileData = _cardData.grid.Get(x, y);
+                        grid.TogglePreview(hasTileData, hasTileData ? Color.red : Color.clear);
                     }
                 }
-                return;
             }
         }
+
         _rectTransform.anchoredPosition += eventData.delta / _canvas.scaleFactor;
     }
 
@@ -225,6 +216,11 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     {
         _isDragging = false;
         //TODO: ドロップ先に配置可能かどうかを判定して、配置可能ならドロップ先のGridに移動、配置不可能なら元の位置に戻す
+        foreach (var grid in _previewTiles)
+        {
+            grid.TogglePreview(false, Color.clear);
+        }
+
         var paintGroup = cardPaintArea.GetComponent<CanvasGroup>();
         paintGroup.alpha = 1f;
         _canvasGroup.DOFade(1f, 0.1f).SetEase(Ease.InSine);
