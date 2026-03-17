@@ -32,7 +32,7 @@ public class BoardSurfaceRule : IBoard
     [SerializeField] private RectTransform _rotationRect;
     [SerializeField] private RectTransform _rotationPanel;
 
-    private Image[,] _board;
+    private GridTile[,] _board;
     private ColorState[,] _colorStates;
     private Sequence _currentSequence;
 
@@ -51,7 +51,7 @@ public class BoardSurfaceRule : IBoard
             _gridSize = new(_gridSize.x, _gridSize.y + 1);
         }
 
-        _board = new Image[_gridSize.x, _gridSize.y];
+        _board = new GridTile[_gridSize.x, _gridSize.y];
         _colorStates = new ColorState[_gridSize.x, _gridSize.y];
         _gridPanel.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         _gridPanel.constraintCount = _gridSize.x;
@@ -61,8 +61,9 @@ public class BoardSurfaceRule : IBoard
             for (int x = 0; x < _gridSize.x; x++)
             {
                 var obj = Object.Instantiate(_tilePrefab, _gridPanel.transform);
-                obj.GetComponent<GridTile>().GridPosition = new Vector2Int(x, y);
-                _board[x, y] = obj.GetComponent<Image>();
+
+                _board[x, y] = obj.GetComponent<GridTile>();
+                _board[x, y].GridPosition = new Vector2Int(x, y);
             }
         }
 
@@ -166,13 +167,13 @@ public class BoardSurfaceRule : IBoard
         switch (colorState)
         {
             case ColorState.None:
-                _board[position.x, position.y].color = DefaultColor;
+                _board[position.x, position.y].ChangeColor(DefaultColor);
                 break;
             case ColorState.Player1:
-                _board[position.x, position.y].color = Player1Color;
+                _board[position.x, position.y].ChangeColor(Player1Color);
                 break;
             case ColorState.Player2:
-                _board[position.x, position.y].color = Player2Color;
+                _board[position.x, position.y].ChangeColor(Player2Color);
                 break;
         }
     }
