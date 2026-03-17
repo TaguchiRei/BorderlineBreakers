@@ -1,28 +1,50 @@
 using System;
+using UnityEngine;
 
 [Serializable]
-public class TimeRule : IRule
+public class TimeRule : IUpdateRule
 {
     public RuleState State { get; }
     public event Action<RuleState> OnGameEndAction;
 
+    [SerializeField] private float _timeLimit;
+
+    private float _totalTime;
+    private bool _isGameEnd;
+    private bool _isPause;
+
     public void StartGame()
     {
-        throw new NotImplementedException();
+        _totalTime = 0;
     }
 
     public void Pause()
     {
-        throw new NotImplementedException();
+        _isPause = true;
     }
 
     public void Resume()
     {
-        throw new NotImplementedException();
+        _isPause = false;
     }
 
     public void Stop()
     {
-        throw new NotImplementedException();
+        _isGameEnd = true;
+    }
+
+    public void Update()
+    {
+        if (_isGameEnd || _isPause)
+        {
+            return;
+        }
+        
+        _totalTime += Time.deltaTime;
+        if (_totalTime >= _timeLimit)
+        {
+            Stop();
+            OnGameEndAction?.Invoke(State);
+        }
     }
 }
