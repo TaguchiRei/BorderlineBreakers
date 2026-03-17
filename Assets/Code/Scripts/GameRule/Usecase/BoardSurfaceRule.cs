@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,6 +10,9 @@ public class BoardSurfaceRule : IBoard
 {
     public Vector2Int GridSize => _gridSize;
     public ColorState[,] BoardState => _colorStates;
+
+    private List<PlacedCard> _placedCards = new();
+
 
     public int BorderHeight => _borderHeight + _gridSize.y / 2;
 
@@ -85,6 +89,17 @@ public class BoardSurfaceRule : IBoard
 
         _borderMoveLength = Mathf.Abs(middleY);
         _borderBasePosition = _borderLineRect.anchoredPosition;
+    }
+
+    public void RegisterUsedCard(TurnState player, CardData card)
+    {
+        if (player == TurnState.Player1)
+        {
+            
+        }
+        else
+        {
+        }
     }
 
     /// <summary>

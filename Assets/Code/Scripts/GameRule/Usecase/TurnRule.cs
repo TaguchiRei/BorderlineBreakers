@@ -66,8 +66,10 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _timeRule.Update();
     }
 
-    public void SetCard(List<Vector2Int> positions)
+    public void SetCard(List<Vector2Int> positions, int id)
     {
+        _deckRule.RemoveToDeck(id);
+
         ColorState color;
         if (_turnState == TurnState.Player1)
         {
@@ -86,6 +88,11 @@ public class TurnRule : IUpdateRule, ITurnManagement
         }
 
         OnEndTurn();
+    }
+
+    public void RemoveDeck(int id)
+    {
+        
     }
 
     public void ClearBoard()
@@ -158,7 +165,7 @@ public enum TurnState
 
 public interface ITurnManagement
 {
-    void SetCard(List<Vector2Int> positions);
+    void SetCard(List<Vector2Int> positions, int id);
 
     void ClearBoard();
 

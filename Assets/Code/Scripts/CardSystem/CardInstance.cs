@@ -47,6 +47,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private ShapeRotate _shapeRotate = ShapeRotate.None;
     private bool _isDragging;
     private bool _canDrop;
+    private int _cardId;
 
     private GridTile[,] _previewTiles;
     private readonly List<GridTile> _lastPreviewTiles = new();
@@ -90,8 +91,9 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         _canvasGroup.interactable = enable;
     }
 
-    public void Init(CardData cardData, Color color = default)
+    public void Init(CardData cardData, int cardId, Color color = default)
     {
+        _cardId = cardId;
         ServiceLocator.Instance.Get(out _iBoardInstance);
         ServiceLocator.Instance.Get(out _turnManagement);
 
@@ -316,7 +318,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 paintTilePositions.Add(tile.GridPosition);
             }
 
-            _turnManagement.SetCard(paintTilePositions);
+            _turnManagement.SetCard(paintTilePositions, _cardId);
         }
         else
         {
@@ -388,4 +390,3 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         return new Vector2Int(_cardData.grid.width, _cardData.grid.height);
     }
 }
-
