@@ -133,12 +133,6 @@ public class BoardSurfaceRule : IBoard
         float currentZ = _rotationRect.localEulerAngles.z;
         float targetBase = (state == TurnState.Player1) ? 0f : 180f;
 
-        // すでに同じ角度なら何もしない
-        if (Mathf.Approximately(currentZ % 360f, targetBase))
-            return;
-
-        float direction = 1f; // ←ここを -1 にすると反時計回り固定
-
         float delta = (targetBase - currentZ + 360f) % 360f;
         var targetZ = currentZ + delta;
 

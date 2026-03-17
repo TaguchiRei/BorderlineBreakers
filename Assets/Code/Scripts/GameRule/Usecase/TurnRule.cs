@@ -28,9 +28,13 @@ public class TurnRule : IUpdateRule, ITurnManagement
     {
         _turnCount = 0;
         _turnState = TurnState.Player1;
+        _deckRule.Player1Turn = _turnState == TurnState.Player1;
         _boardSurfaceRule.DefaultColor = _defaultColor;
         _boardSurfaceRule.Player1Color = _player1Color;
         _boardSurfaceRule.Player2Color = _player2Color;
+        _deckRule.Player1Color = _player1Color;
+        _deckRule.Player2Color = _player2Color;
+        
         ServiceLocator.Instance.Register<ITurnManagement>(this);
 
         //開始演出を入れるならここから下を分離する
@@ -108,6 +112,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _deckRule.EndTurn();
         _turnCount++;
         _turnState = (TurnState)(_turnCount % 2);
+        _deckRule.Player1Turn = _turnState == TurnState.Player1;
 
         _boardSurfaceRule.TurnChange(_turnState, OnStartTurn);
     }

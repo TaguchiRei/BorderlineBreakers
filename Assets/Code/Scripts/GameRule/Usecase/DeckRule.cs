@@ -5,6 +5,10 @@ using UnityEngine;
 [Serializable]
 public class DeckRule
 {
+    public bool Player1Turn = false;
+    public Color Player1Color = Color.red;
+    public Color Player2Color = Color.blue;
+
     [SerializeField] private int _handCount;
     [SerializeField] private DeckDatabase _database;
 
@@ -13,14 +17,12 @@ public class DeckRule
     private List<CardData> _player1Deck = new();
     private List<CardData> _player2Deck = new();
 
-    private bool _player1Turn = false;
 
     public void StartGame()
     {
         _player1Deck = new(_database.cards);
         _player2Deck = new(_database.cards);
         Debug.Log($"_player1Deck.Count: {_player1Deck.Count} _player2Deck.Count: {_player2Deck.Count}");
-        _player1Turn = !_player1Turn;
         OnNextTurn();
     }
 
@@ -35,8 +37,8 @@ public class DeckRule
 
     public void OnNextTurn()
     {
-        _player1Turn = !_player1Turn;
-        _handRule.CurrentDeck = _player1Turn ? _player1Deck.ToArray() : _player2Deck.ToArray();
+        _handRule.CurrentDeck = Player1Turn ? _player1Deck : _player2Deck;
+        _handRule.Color = Player1Turn ? Player1Color : Player2Color;
         _handRule.StartGame();
     }
 }
