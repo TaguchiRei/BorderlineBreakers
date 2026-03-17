@@ -6,7 +6,7 @@ using UsefulAttribute;
 /// ターン全体の処理を纏めるクラス
 /// </summary>
 [Serializable]
-public class TurnRule : IUpdateRule
+public class TurnRule : IUpdateRule, ITurnManagement
 {
     public RuleState State { get; }
     public event Action<RuleState> OnGameEndAction;
@@ -32,6 +32,7 @@ public class TurnRule : IUpdateRule
         _boardSurfaceRule.DefaultColor = _defaultColor;
         _boardSurfaceRule.Player1Color = _player1Color;
         _boardSurfaceRule.Player2Color = _player2Color;
+        ServiceLocator.Instance.Register<ITurnManagement>(this);
 
         //開始演出を入れるならここから下を分離する
         _deckRule.StartGame();
@@ -53,6 +54,29 @@ public class TurnRule : IUpdateRule
     public void Update()
     {
         _timeRule.Update();
+    }
+
+    public void SetCard(Vector2Int[] positions)
+    {
+        ColorState color;
+        if (_turnState == TurnState.Player1)
+        {
+            color = ColorState.Player1;
+        }
+        else
+        {
+            color = ColorState.Player2;
+        }
+
+        foreach (var gridPos in positions)
+        {
+            _boardSurfaceRule.ChangeColor(gridPos, color);
+        }
+    }
+
+    public void ClearBoard()
+    {
+        _boardSurfaceRule.ClearColor();
     }
 
     //ターンが終了した時に実行する
@@ -84,4 +108,11 @@ public enum TurnState
 {
     Player1 = 0,
     Player2 = 1,
+}
+
+public interface ITurnManagement
+{
+    void SetCard(Vector2Int[] positions);
+
+    void ClearBoard();
 }

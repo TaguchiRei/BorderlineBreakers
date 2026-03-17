@@ -204,6 +204,11 @@ public class BoardSurfaceRule : IBoard
                 return ColorState.Player2;
         }
     }
+
+    public void ClearColor()
+    {
+        
+    }
 }
 
 public interface IBoard
