@@ -47,7 +47,7 @@ public class TurnRule : IUpdateRule
     private void OnEndTurn()
     {
         _turnCount++;
-        _turnState = (TurnState)(_turnCount / 2);
+        _turnState = (TurnState)(_turnCount % 2);
         _timeRule.StartGame();
     }
 }
