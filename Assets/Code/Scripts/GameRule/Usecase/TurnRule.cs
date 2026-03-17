@@ -43,6 +43,9 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _deckRule.StartGame();
         _timeRule.OnGameEndAction += OnEndTurn;
         _timeRule.StartGame();
+        //初期盤面
+        _boardSurfaceRule.ChangeColor(new(2, 0), ColorState.Player2);
+        _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
     }
 
     public void Pause()

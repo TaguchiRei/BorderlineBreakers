@@ -1,9 +1,7 @@
-using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(CanvasGroup))]
@@ -16,20 +14,21 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     [SerializeField] private GridLayoutGroup cardPaintArea;
     [SerializeField] private GameObject tilePrefab;
 
-    [Header("表示アニメーションの設定")]
-    [SerializeField] private float openDuration = 0.6f;
+    [Header("表示アニメーションの設定")] [SerializeField]
+    private float openDuration = 0.6f;
+
     [SerializeField] private Ease openEase = Ease.InOutSine;
 
-    [Header("ホバー時の設定")]
-    [SerializeField] private Ease hoverEase = Ease.InOutSine;
+    [Header("ホバー時の設定")] [SerializeField] private Ease hoverEase = Ease.InOutSine;
     [SerializeField] private float hoverDuration = 0.25f;
     [SerializeField] private float hoverScale = 1.1f;
 
     [SerializeField] private Color _canDropColor = Color.green;
     [SerializeField] private Color _cantDropColor = Color.black;
 
-    [Header("ドラック＆ドロップの設定")]
-    [SerializeField] private Ease returnEase = Ease.OutBack;
+    [Header("ドラック＆ドロップの設定")] [SerializeField]
+    private Ease returnEase = Ease.OutBack;
+
     [SerializeField] private float returnDuration = 0.3f;
 
     private TurnState _currentTurn;
@@ -44,6 +43,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private IBoard _iBoardInstance;
 
     private bool _isDragging;
+    private bool _canDrop;
 
     // --- キャッシュ系 ---
     private readonly List<RaycastResult> _raycastResults = new();
@@ -53,7 +53,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private readonly List<GridTile> _lastPreviewTiles = new();
     private readonly List<(GridTile, bool)> _colorTiles = new();
 
-    private static Vector2Int[] _checkPositions =
+    private static readonly Vector2Int[] CheckPositions =
     {
         new(0, 0),
         new(0, 1),
@@ -185,6 +185,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             {
                 tile.TogglePreview(false, Color.clear);
             }
+
             _lastPreviewTiles.Clear();
 
             var gridPos = gridTile.GridPosition;
@@ -212,17 +213,32 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
                     _colorTiles.Add((grid, hasTile));
 
-                    if (hasTile && !canDrop)
+                    if (!hasTile || canDrop) continue;
+                    foreach (var offset in CheckPositions)
                     {
-                        if (_iBoardInstance.BoardState[boardX, boardY] == _currentTurn)
+                        int checkX = boardX + offset.x;
+                        int checkY = boardY + offset.y;
+
+                        // 範囲チェック
+                        if (checkX < 0 || checkY < 0 ||
+                            checkX >= _iBoardInstance.GridSize.x ||
+                            checkY >= _iBoardInstance.GridSize.y)
+                        {
+                            continue;
+                        }
+
+                        if (_iBoardInstance.BoardState[checkX, checkY].ToString() == _currentTurn.ToString())
                         {
                             canDrop = true;
+                            break; 
                         }
                     }
                 }
             }
 
-            var color = canDrop ? _canDropColor : _cantDropColor;
+            _canDrop = canDrop & !outside;
+
+            var color = _canDrop ? _canDropColor : _cantDropColor;
 
             foreach (var (tile, hasTile) in _colorTiles)
             {
@@ -244,9 +260,11 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         {
             tile.TogglePreview(false, Color.clear);
         }
+
         _lastPreviewTiles.Clear();
 
         _canvasGroup.DOFade(1f, 0.1f).SetEase(Ease.InSine);
+        _cardWindowGroup.DOFade(1f, 0.1f).SetEase(Ease.InSine);
         transform.DOScale(Vector3.one, hoverDuration).SetEase(hoverEase);
 
         ReturnToOrigin();
