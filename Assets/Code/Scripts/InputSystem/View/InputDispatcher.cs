@@ -5,12 +5,10 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(PlayerInput))]
 public class InputDispatcher : MonoBehaviour, IInputDispatcher
 {
-    public static IInputDispatcher Interface;
     private PlayerInput _playerInput;
 
     private void Awake()
     {
-        Interface = this;
         _playerInput = GetComponent<PlayerInput>();
         SwitchActionMap(nameof(ActionMaps.Player));
     }
@@ -19,8 +17,6 @@ public class InputDispatcher : MonoBehaviour, IInputDispatcher
     {
         _playerInput.actions.Disable();
         _playerInput.actions = null;
-
-        Interface = null;
     }
 
     public void ChangeActionRegistrationStart(string actionMap, string actionName,

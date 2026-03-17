@@ -7,7 +7,7 @@ public class TimeRule : IUpdateRule
     public RuleState State { get; private set; }
     public event Action<RuleState> OnGameEndAction;
 
-    [SerializeField] private float _timeLimit;
+    [SerializeField] private float _timeLimit = 20;
 
     private float _totalTime;
     private bool _isGameEnd;
