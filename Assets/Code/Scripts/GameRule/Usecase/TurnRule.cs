@@ -72,6 +72,9 @@ public class TurnRule : IUpdateRule, ITurnManagement
         {
             _boardSurfaceRule.ChangeColor(gridPos, color);
         }
+
+        OnEndTurn();
+        _boardSurfaceRule.TurnChange();
     }
 
     public void ClearBoard()
@@ -82,9 +85,16 @@ public class TurnRule : IUpdateRule, ITurnManagement
     //ターンが終了した時に実行する
     private void OnEndTurn()
     {
+        _timeRule.Stop();
+        _deckRule.EndTurn();
         _turnCount++;
         _turnState = (TurnState)(_turnCount % 2);
+    }
+
+    private void OnStartTurn()
+    {
         _timeRule.StartGame();
+        _deckRule.OnNextTurn();
     }
 
 #if UNITY_EDITOR

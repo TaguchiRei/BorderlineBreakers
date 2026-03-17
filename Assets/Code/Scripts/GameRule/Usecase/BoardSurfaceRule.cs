@@ -120,7 +120,7 @@ public class BoardSurfaceRule : IBoard
         return true;
     }
 
-    public void TurnChange(TurnState state)
+    public void TurnChange(TurnState state, Action onComplete = null)
     {
         if (_currentSequence != null && _currentSequence.IsActive())
         {
@@ -153,6 +153,10 @@ public class BoardSurfaceRule : IBoard
             _rotationRect.DOScale(1.5f, _rotateDuration / 2)
                 .SetLoops(2, LoopType.Yoyo)
         ).SetEase(_ease);
+        if (onComplete != null)
+        {
+            _currentSequence.OnComplete(() => onComplete());
+        }
     }
 
     public void ChangeColor(Vector2Int position, ColorState colorState)
@@ -207,7 +211,6 @@ public class BoardSurfaceRule : IBoard
 
     public void ClearColor()
     {
-        
     }
 }
 
