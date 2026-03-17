@@ -59,6 +59,7 @@ public class BoardSurfaceRule : IBoard
             for (int x = 0; x < _gridSize.x; x++)
             {
                 var obj = Object.Instantiate(_tilePrefab, _gridPanel.transform);
+                obj.GetComponent<GridTile>().GridPosition = new Vector2Int(x, y);
                 _board[x, y] = obj.GetComponent<Image>();
             }
         }
