@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,6 +5,9 @@ public class HandManager : MonoBehaviour
 {
     [SerializeField]
     private CardInstance cardInstancePrefab;
+
+    [SerializeField]
+    private GameObject cardSlotPrefab;
 
     private void Start()
     {
@@ -21,8 +23,11 @@ public class HandManager : MonoBehaviour
     {
         foreach (var card in cards)
         {
-            var cardInstance = Instantiate(cardInstancePrefab, transform);
-            cardInstance.Init(card);
+            var cardSlot = Instantiate(cardSlotPrefab, transform);
+            var cardInstance = Instantiate(cardInstancePrefab, cardSlot.transform);
+            
+            //TODO: プレイヤーの色に応じて色を変える（仮に赤色で初期化）
+            cardInstance.Init(card, Color.red);
         }
     }
     

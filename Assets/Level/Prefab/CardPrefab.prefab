@@ -236,6 +236,8 @@ MonoBehaviour:
   ease: 6
   scaleDuration: 0.22
   hoverScale: 1.15
+  returnDuration: 0.2
+  returnEase: 9
 --- !u!1 &7153419050972874750
 GameObject:
   m_ObjectHideFlags: 0

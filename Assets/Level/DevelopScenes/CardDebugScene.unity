@@ -533,6 +533,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HandManager
   cardInstancePrefab: {fileID: 8462288718266781550, guid: fc3555ebf568bf54f82f81da7f138bd4, type: 3}
+  cardSlotPrefab: {fileID: 914677281728649015, guid: 0d818f53e154bc64caa206d3295f028e, type: 3}
 --- !u!114 &1573471156
 MonoBehaviour:
   m_ObjectHideFlags: 0
