@@ -10,44 +10,34 @@ using UnityEngine.UI;
 public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler,
     IPointerUpHandler, IDragHandler
 {
-    [SerializeField]
-    private Image cardImage;
+    [SerializeField] private Image cardImage;
 
-    [SerializeField]
-    private Image cardBackImage;
+    [SerializeField] private Image cardBackImage;
 
-    [SerializeField]
-    private Text cardText;
+    [SerializeField] private Text cardText;
 
-    [SerializeField]
-    private GridLayoutGroup cardPaintArea;
+    [SerializeField] private GridLayoutGroup cardPaintArea;
 
-    [SerializeField]
-    private GameObject tilePrefab;
+    [SerializeField] private GameObject tilePrefab;
 
-    [Header("表示アニメーションの設定")]
-    [SerializeField]
+    [Header("表示アニメーションの設定")] [SerializeField]
     private float openDuration = 0.6f;
 
-    [SerializeField]
-    private Ease openEase = Ease.InOutSine;
+    [SerializeField] private Ease openEase = Ease.InOutSine;
 
-    [Header("ホバー時の設定")]
-    [SerializeField]
-    private Ease hoverEase = Ease.InOutSine;
+    [Header("ホバー時の設定")] [SerializeField] private Ease hoverEase = Ease.InOutSine;
 
-    [SerializeField]
-    private float hoverDuration = 0.25f;
+    [SerializeField] private float hoverDuration = 0.25f;
 
-    [SerializeField]
-    private float hoverScale = 1.1f;
+    [SerializeField] private float hoverScale = 1.1f;
 
-    [Header("ドラック＆ドロップの設定")]
-    [SerializeField]
+    [SerializeField] private Color _canDropColor = Color.green;
+    [SerializeField] private Color _cantDropColor = Color.black;
+
+    [Header("ドラック＆ドロップの設定")] [SerializeField]
     private Ease returnEase = Ease.OutBack;
 
-    [SerializeField]
-    private float returnDuration = 0.3f;
+    [SerializeField] private float returnDuration = 0.3f;
 
     private RectTransform _rectTransform;
     private Transform _originalParent;
@@ -59,6 +49,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private Tweener returnTween;
     private GridTile[] _previewTiles;
     private bool _isDragging;
+    private bool _canDrop;
 
     private void Awake()
     {
@@ -180,31 +171,37 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         {
             var hasGridTile = results[0].gameObject.TryGetComponent<GridTile>(out var gridTile);
 
-            if (hasGridTile)
+            if (!hasGridTile) return;
+
+            ServiceLocator.Instance.Get<IBoard>(out var instance);
+
+            if (_previewTiles == null)
             {
-                ServiceLocator.Instance.Get<IBoard>(out var instance);
+                _previewTiles = gridTile.transform.parent.GetComponentsInChildren<GridTile>();
+            }
 
-                if (_previewTiles == null)
-                {
-                    _previewTiles = gridTile.transform.parent.GetComponentsInChildren<GridTile>();
-                }
+            foreach (var grid in _previewTiles)
+            {
+                grid.TogglePreview(false, Color.clear);
+            }
 
-                foreach (var grid in _previewTiles)
-                {
-                    grid.TogglePreview(false, Color.clear);
-                }
+            var gridPos = gridTile.GridPosition;
+            bool canDrop = false;
 
-                var gridPos = gridTile.GridPosition;
-                for (int x = 0; x < _cardData.grid.width; x++)
+            List<GridTile> colorTiles = new();
+            for (int x = 0; x < _cardData.grid.width; x++)
+            {
+                for (int y = 0; y < _cardData.grid.height; y++)
                 {
-                    for (int y = 0; y < _cardData.grid.height; y++)
+                    if (gridPos.x + x >= instance.GridSize.x || gridPos.y + y >= instance.GridSize.y)
                     {
-                        if (gridPos.x + x >= instance.GridSize.x || gridPos.y + y >= instance.GridSize.y) continue;
-
-                        var grid = _previewTiles[gridPos.x + x + (gridPos.y + y) * instance.GridSize.x];
-                        var hasTileData = _cardData.grid.Get(x, y);
-                        grid.TogglePreview(hasTileData, hasTileData ? Color.red : Color.clear);
+                        canDrop = false;
+                        continue;
                     }
+
+                    var grid = _previewTiles[gridPos.x + x + (gridPos.y + y) * instance.GridSize.x];
+                    var hasTileData = _cardData.grid.Get(x, y);
+                    grid.TogglePreview(hasTileData, hasTileData ? Color.red : Color.clear);
                 }
             }
         }
