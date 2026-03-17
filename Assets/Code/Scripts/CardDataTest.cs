@@ -10,6 +10,6 @@ public class CardDataTest : MonoBehaviour
 
     private void Start()
     {
-        HandManager.GenerateCard(deckDatabase.GetRandomDeckTemplate().cards);
+        //HandManager.GenerateCard(deckDatabase.GetRandomDeckTemplate().cards);
     }
 }
