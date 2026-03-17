@@ -1,9 +1,10 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UsefulTools.AutoGenerate;
 
-public class SceneManager : MonoBehaviour
+public class GameSceneManager : MonoBehaviour
 {
-    public static SceneManager Instance { get; private set; }
+    public static GameSceneManager Instance { get; private set; }
 
     private void Awake()
     {
@@ -20,6 +21,6 @@ public class SceneManager : MonoBehaviour
 
     public void LoadScene(InListSceneName sceneName)
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName.ToString());
+        SceneManager.LoadScene(sceneName.ToString());
     }
 }
