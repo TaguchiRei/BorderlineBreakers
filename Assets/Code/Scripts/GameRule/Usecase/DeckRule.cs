@@ -57,9 +57,24 @@ public class DeckRule : IDeckRule
             _player2Deck.RemoveAt(id);
         }
     }
-}
 
-public interface IDeckRule
-{
+    public void ReturnToDeck(CardData cardData, ColorState owner)
+    {
+        if (owner == ColorState.Player1)
+        {
+            _player1Deck.Add(cardData);
+            _player1Used.Remove(cardData);
+        }
+        else if (owner == ColorState.Player2)
+        {
+            _player2Deck.Add(cardData);
+            _player2Used.Remove(cardData);
+        }
+    }
+    }
+
+    public interface IDeckRule
+    {
     void RemoveToDeck(int id);
-}
+    void ReturnToDeck(CardData cardData, ColorState owner);
+    }
