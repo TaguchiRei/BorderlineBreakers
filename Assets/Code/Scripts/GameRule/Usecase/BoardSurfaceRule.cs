@@ -1,26 +1,33 @@
 using System;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 [Serializable]
-public class BoardSurfaceRule : IRule
+public class BoardSurfaceRule
 {
     public RuleState State { get; private set; }
-    public event Action<RuleState> OnGameEndAction;
 
     [SerializeField] private Vector2Int _gridSize;
     [SerializeField] private GameObject _tilePrefab;
     [SerializeField] private GridLayoutGroup _gridPanel;
+    [SerializeField] private Ease _ease = Ease.OutBack;
+    [SerializeField] private float _rotateDuration = 0.5f;
 
     private Image[,] _board;
+    private ColorState[,] _colorState;
+    private Sequence _currentSequence;
+    private RectTransform _rect;
 
     /// <summary>
     /// ゲーム開始時に一度だけ呼ぶ
     /// </summary>
-    public void StartGame()
+    public void Start()
     {
+        _rect = _gridPanel.gameObject.GetComponent<RectTransform>();
         _board = new Image[_gridSize.x, _gridSize.y];
+        _colorState = new ColorState[_gridSize.x, _gridSize.y];
         _gridPanel.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         _gridPanel.constraintCount = _gridSize.x;
 
@@ -34,20 +41,63 @@ public class BoardSurfaceRule : IRule
         }
     }
 
-    public void Pause()
+
+    public void TurnChange(TurnState state)
     {
+        if (_currentSequence != null && _currentSequence.IsActive())
+        {
+            _currentSequence.Complete();
+        }
+
+        float currentZ = _rect.localEulerAngles.z;
+        float targetBase = (state == TurnState.Player1) ? 0f : 180f;
+
+        // すでに同じ角度なら何もしない
+        if (Mathf.Approximately(currentZ % 360f, targetBase))
+            return;
+
+        float direction = 1f; // ←ここを -1 にすると反時計回り固定
+
+        float targetZ;
+
+        if (direction > 0)
+        {
+            // 時計回りのみ
+            float delta = (targetBase - currentZ + 360f) % 360f;
+            targetZ = currentZ + delta;
+        }
+        else
+        {
+            // 反時計回りのみ
+            float delta = (currentZ - targetBase + 360f) % 360f;
+            targetZ = currentZ - delta;
+        }
+
+        _currentSequence = DOTween.Sequence();
+
+        _currentSequence.Join(
+            _rect.DOLocalRotate(
+                new Vector3(0, 0, targetZ),
+                _rotateDuration,
+                RotateMode.FastBeyond360
+            )
+        ).SetEase(_ease);
+
+        _currentSequence.Join(
+            _rect.DOScale(1.5f, _rotateDuration / 2)
+                .SetLoops(2, LoopType.Yoyo)
+        ).SetEase(_ease);
     }
 
-    public void Resume()
-    {
-    }
-
-    public void Stop()
-    {
-    }
-
-    private void TurnChange(TurnState state)
+    public void ChangeColor(Vector2Int position, ColorState colorState)
     {
         
     }
+}
+
+public enum ColorState
+{
+    None = 0,
+    Player1 = 1,
+    Player2 = 2,
 }
