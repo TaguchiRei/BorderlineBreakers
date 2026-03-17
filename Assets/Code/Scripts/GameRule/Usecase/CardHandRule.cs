@@ -33,12 +33,12 @@ public class CardHandRule : IRule
 
     public void Pause()
     {
-        throw new NotImplementedException();
+        
     }
 
     public void Resume()
     {
-        throw new NotImplementedException();
+        
     }
 
     public void Stop()

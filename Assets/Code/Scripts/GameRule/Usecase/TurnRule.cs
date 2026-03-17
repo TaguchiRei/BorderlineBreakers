@@ -20,18 +20,22 @@ public class TurnRule : IUpdateRule
     [SerializeField] private Color _player1Color = Color.red;
     [SerializeField] private Color _player2Color = Color.blue;
 
+    [SerializeField] private DeckRule _deckRule;
+
     private TurnState _turnState;
     private int _turnCount;
 
     public void StartGame()
     {
-        _boardSurfaceRule.Start();
         _turnCount = 0;
         _turnState = TurnState.Player1;
         _boardSurfaceRule.DefaultColor = _defaultColor;
         _boardSurfaceRule.Player1Color = _player1Color;
         _boardSurfaceRule.Player2Color = _player2Color;
-        
+
+        //開始演出を入れるならここから下を分離する
+        _deckRule.StartGame();
+        _boardSurfaceRule.Start();
     }
 
     public void Pause()
