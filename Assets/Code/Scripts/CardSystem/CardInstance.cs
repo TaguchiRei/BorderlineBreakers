@@ -3,11 +3,15 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+[RequireComponent(typeof(CanvasGroup))]
 public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler,
     IPointerUpHandler, IDragHandler
 {
     [SerializeField]
     private Image cardImage;
+
+    [SerializeField]
+    private Image cardBackImage;
 
     [SerializeField]
     private Text cardText;
@@ -18,36 +22,59 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     [SerializeField]
     private GameObject cellPrefab;
 
-    [Header("ホバー時の設定")]
+    [Header("表示アニメーションの設定")]
     [SerializeField]
-    private Ease ease = Ease.InOutSine;
+    private float openDuration = 0.6f;
 
     [SerializeField]
-    private float scaleDuration = 0.25f;
+    private Ease openEase = Ease.InOutSine;
+
+    [Header("ホバー時の設定")]
+    [SerializeField]
+    private Ease hoverEase = Ease.InOutSine;
+
+    [SerializeField]
+    private float hoverDuration = 0.25f;
 
     [SerializeField]
     private float hoverScale = 1.1f;
 
     [Header("ドラック＆ドロップの設定")]
     [SerializeField]
-    private float returnDuration = 0.3f;
-
-    [SerializeField]
     private Ease returnEase = Ease.OutBack;
 
+    [SerializeField]
+    private float returnDuration = 0.3f;
+
     private RectTransform _rectTransform;
-    private Canvas _canvas;
-    private CanvasGroup _canvasGroup;
-    private Image[,] _tiles;
     private Transform _originalParent;
-    private int _originalIndex;
+    private CanvasGroup _canvasGroup;
+    private Canvas _canvas;
+    private Image[,] _tiles;
     private Tweener returnTween;
+    private int _originalIndex;
+    private bool _isDragging;
+    private Vector2 _gridEdgePosition;
 
     private void Awake()
     {
-        _rectTransform = GetComponent<RectTransform>();
         _canvas = GetComponentInParent<Canvas>();
+        _rectTransform = GetComponent<RectTransform>();
         _canvasGroup = GetComponent<CanvasGroup>();
+    }
+
+    private void Start()
+    {
+        ToggleInteraction(false);
+    }
+
+    private void ToggleInteraction(bool enable)
+    {
+        if (_canvasGroup != null)
+        {
+            _canvasGroup.blocksRaycasts = enable;
+            _canvasGroup.interactable = enable;
+        }
     }
 
     public void Init(CardData cardData, Color color = default)
@@ -64,7 +91,30 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             int y = i / grid.width;
             _tiles[x, y] = cell.GetComponent<Image>();
         }
+
         SetTileColor(cardData, color, Color.clear);
+        FlipY();
+    }
+
+    /// <summary>
+    /// Y軸を中心に180度回転するアニメーションを再生
+    /// </summary>
+    private void FlipY()
+    {
+        // 前のTweenをキャンセルして初期状態にリセット
+        _rectTransform.DOKill();
+        _rectTransform.localEulerAngles = new Vector3(0f, 180f, 0f);
+
+        _rectTransform
+            .DORotate(Vector3.zero, openDuration)
+            .SetEase(openEase)
+            .OnUpdate(() =>
+            {
+                float y = _rectTransform.localEulerAngles.y;
+                cardBackImage.enabled = y > 90f && y < 270f;
+            })
+            .OnComplete(() =>
+                ToggleInteraction(true));
     }
 
     private void SetTileColor(CardData cardData, Color mainColor, Color subColor)
@@ -80,25 +130,28 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        transform.DOScale(Vector3.one * hoverScale, scaleDuration).SetEase(ease);
+        if (_isDragging) return;
+        transform.DOScale(Vector3.one * hoverScale, hoverDuration).SetEase(hoverEase);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        transform.DOScale(Vector3.one, scaleDuration).SetEase(ease);
+        if (_isDragging) return;
+        transform.DOScale(Vector3.one, hoverDuration).SetEase(hoverEase);
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        _isDragging = true;
         // 元の親とインデックスを記憶
         //TODO: カードがドラックされた時、見た目をプレビュー表示に変える
+        _canvasGroup.DOFade(0f, 0.1f).SetEase(Ease.InSine);
+        
         _originalParent = transform.parent;
         transform.SetParent(_canvas.transform);
 
         returnTween?.Kill();
-
-        if (_canvasGroup != null)
-            _canvasGroup.blocksRaycasts = false;
+        ToggleInteraction(false);
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -109,10 +162,10 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        if (_canvasGroup != null)
-            _canvasGroup.blocksRaycasts = true;
-
+        _isDragging = false;
         //TODO: ドロップ先に配置可能かどうかを判定して、配置可能ならドロップ先のGridに移動、配置不可能なら元の位置に戻す
+        _canvasGroup.DOFade(1f, 0.1f).SetEase(Ease.InSine);
+        transform.DOScale(Vector3.one, hoverDuration).SetEase(hoverEase);
         ReturnToOrigin();
     }
 
@@ -127,6 +180,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             {
                 // アニメーション完了後にGridに戻す
                 transform.SetParent(_originalParent);
+                ToggleInteraction(true);
             });
     }
 
