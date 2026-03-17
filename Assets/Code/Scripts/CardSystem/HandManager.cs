@@ -11,6 +11,8 @@ public class HandManager : MonoBehaviour
     private const int MAX_HAND_SIZE = 4;
     private readonly Transform[] _cardSlots = new Transform[MAX_HAND_SIZE];
 
+    private IDeckRule _deckRule;
+
     [ContextMenu("Validate Grid Layout")]
     private void ValidateGridLayout()
     {
@@ -55,6 +57,7 @@ public class HandManager : MonoBehaviour
 
             //プレイヤーの色に応じて色を変える
             var card = (i < cards.Count()) ? cards.ElementAt(i) : null;
+            
             cardInstance.Init(card, color);
         }
     }

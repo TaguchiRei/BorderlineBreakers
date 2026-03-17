@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [Serializable]
-public class DeckRule
+public class DeckRule : IDeckRule
 {
     public bool Player1Turn = false;
     public Color Player1Color = Color.red;
@@ -17,6 +17,8 @@ public class DeckRule
     private List<CardData> _player1Deck = new();
     private List<CardData> _player2Deck = new();
 
+    private List<CardData> _player1Used = new();
+    private List<CardData> _player2Used = new();
 
     public void StartGame()
     {
@@ -41,4 +43,23 @@ public class DeckRule
         _handRule.Color = Player1Turn ? Player1Color : Player2Color;
         _handRule.StartGame();
     }
+
+    public void RemoveToDeck(int id)
+    {
+        if (Player1Turn)
+        {
+            _player1Used.Add(_player1Deck[id]);
+            _player1Deck.RemoveAt(id);
+        }
+        else
+        {
+            _player2Used.Add(_player2Deck[id]);
+            _player2Deck.RemoveAt(id);
+        }
+    }
+}
+
+public interface IDeckRule
+{
+    void RemoveToDeck(int id);
 }
