@@ -44,12 +44,23 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private IBoard _iBoardInstance;
     private ITurnManagement _turnManagement;
 
+    private ShapeRotate _shapeRotate = ShapeRotate.None;
     private bool _isDragging;
     private bool _canDrop;
 
     private GridTile[,] _previewTiles;
     private readonly List<GridTile> _lastPreviewTiles = new();
     private readonly List<(GridTile, bool)> _colorTiles = new();
+
+    public void SetRotation(ShapeRotate rotation)
+    {
+        _shapeRotate = rotation;
+    }
+
+    public void SetRotation(bool is180)
+    {
+        _shapeRotate = is180 ? ShapeRotate.RotateR180 : ShapeRotate.None;
+    }
 
     private static readonly Vector2Int[] CheckPositions =
     {
@@ -86,6 +97,9 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         _currentTurn = _turnManagement.CurrentTurn;
         _cardData = cardData;
+
+        // 2Pの場合は180度回転させる
+        SetRotation(_currentTurn == TurnState.Player2);
 
         cardImage.sprite = cardData.CardDesign;
         cardText.text = cardData.CardName;
@@ -222,12 +236,13 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         _colorTiles.Clear();
 
         // 中心基準オフセット
-        int offsetX = _cardData.grid.width / 2;
-        int offsetY = _cardData.grid.height / 2;
+        Vector2Int rotatedSize = GetRotatedSize();
+        int offsetX = rotatedSize.x / 2;
+        int offsetY = rotatedSize.y / 2;
 
-        for (int x = 0; x < _cardData.grid.width; x++)
+        for (int x = 0; x < rotatedSize.x; x++)
         {
-            for (int y = 0; y < _cardData.grid.height; y++)
+            for (int y = 0; y < rotatedSize.y; y++)
             {
                 int boardX = gridPos.x + x - offsetX;
                 int boardY = gridPos.y + y - offsetY;
@@ -237,12 +252,13 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                     boardX >= _iBoardInstance.GridSize.x ||
                     boardY >= _iBoardInstance.GridSize.y)
                 {
-                    outside = true;
+                    bool hasTileOutside = GetRotatedGridValue(x, y);
+                    if (hasTileOutside) outside = true;
                     continue;
                 }
 
                 var grid = _previewTiles[boardX, boardY];
-                bool hasTile = _cardData.grid.Get(x, y);
+                bool hasTile = GetRotatedGridValue(x, y);
 
                 _colorTiles.Add((grid, hasTile));
 
@@ -337,6 +353,39 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private void OnDestroy()
     {
         returnTween?.Kill();
+    }
+
+    private bool GetRotatedGridValue(int x, int y)
+    {
+        int w = _cardData.grid.width;
+        int h = _cardData.grid.height;
+
+        switch (_shapeRotate)
+        {
+            case ShapeRotate.None:
+                return _cardData.grid.Get(x, y);
+            case ShapeRotate.RotateR90:
+                // x' = y, y' = h - 1 - x
+                return _cardData.grid.Get(y, h - 1 - x);
+            case ShapeRotate.RotateR180:
+                // x' = w - 1 - x, y' = h - 1 - y
+                return _cardData.grid.Get(w - 1 - x, h - 1 - y);
+            case ShapeRotate.RotateR270:
+                // x' = w - 1 - y, y' = x
+                return _cardData.grid.Get(w - 1 - y, x);
+            default:
+                return _cardData.grid.Get(x, y);
+        }
+    }
+
+    private Vector2Int GetRotatedSize()
+    {
+        if (_shapeRotate == ShapeRotate.RotateR90 || _shapeRotate == ShapeRotate.RotateR270)
+        {
+            return new Vector2Int(_cardData.grid.height, _cardData.grid.width);
+        }
+
+        return new Vector2Int(_cardData.grid.width, _cardData.grid.height);
     }
 }
 
