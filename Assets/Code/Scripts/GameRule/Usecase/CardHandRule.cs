@@ -7,42 +7,38 @@ using Random = UnityEngine.Random;
 [Serializable]
 public class CardHandRule : IRule
 {
-    [SerializeField]
-    private InputDispatcher input;
+    public CardData[] CurrentDeck;
 
-    [SerializeField]
-    private HandManager handManager;
-    
-    [SerializeField]
-    private DeckDatabase deckDatabase;
-    
+    [SerializeField] private InputDispatcher input;
+
+    [SerializeField] private HandManager handManager;
+
+    [SerializeField] private DeckDatabase deckDatabase;
+
     public RuleState State { get; }
     public event Action<RuleState> OnGameEndAction;
-    
+
     public void StartGame()
     {
-        //TODO: このallCardsを現在プレイヤーの手札 - 盤面上に置かれているカードに置き換える
-        var allCards = deckDatabase.GetRandomDeckTemplate().cards;
-        
-        for (int i = allCards.Length - 1; i > 0; i--)
+        for (int i = CurrentDeck.Length - 1; i > 0; i--)
         {
             int j = Random.Range(0, i + 1);
 
-            (allCards[i], allCards[j]) = (allCards[j], allCards[i]);
+            (CurrentDeck[i], CurrentDeck[j]) = (CurrentDeck[j], CurrentDeck[i]);
         }
-        
-        handManager.GenerateCard(allCards);
+
+        handManager.GenerateCard(CurrentDeck);
         input.EnableInput();
     }
 
     public void Pause()
     {
-        throw new NotImplementedException();
+        
     }
 
     public void Resume()
     {
-        throw new NotImplementedException();
+        
     }
 
     public void Stop()

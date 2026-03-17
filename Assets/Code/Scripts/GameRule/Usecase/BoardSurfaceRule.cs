@@ -25,13 +25,14 @@ public class BoardSurfaceRule
 
     [SerializeField] private float _borderMoveDuration;
     [SerializeField] private Ease _borderEase = Ease.OutBack;
+    [SerializeField] private RectTransform _rotationRect;
+    [SerializeField] private RectTransform _rotationPanel;
 
     private Image[,] _board;
     private ColorState[,] _colorState;
     private Sequence _currentSequence;
-    private RectTransform _rect;
 
-    private int _borderHeight = 0;
+    private int _borderHeight;
     private Vector2 _borderBasePosition;
     private float _borderMoveLength;
 
@@ -46,7 +47,6 @@ public class BoardSurfaceRule
             _gridSize = new(_gridSize.x, _gridSize.y + 1);
         }
 
-        _rect = _gridPanel.gameObject.GetComponent<RectTransform>();
         _board = new Image[_gridSize.x, _gridSize.y];
         _colorState = new ColorState[_gridSize.x, _gridSize.y];
         _gridPanel.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
@@ -61,7 +61,7 @@ public class BoardSurfaceRule
             }
         }
 
-        LayoutRebuilder.ForceRebuildLayoutImmediate(_rect);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(_rotationPanel);
 
         var upper = _board[0, 0].gameObject.GetComponent<RectTransform>().anchoredPosition.y;
         var lower = _board[0, 1].gameObject.GetComponent<RectTransform>().anchoredPosition.y;
@@ -79,7 +79,6 @@ public class BoardSurfaceRule
     /// <returns></returns>
     public bool MoveBorder(bool isUp)
     {
-        Debug.Log($"Move Border {isUp} {_borderHeight}");
         if (isUp)
         {
             if ((_gridSize.y / 2) - 1 > _borderHeight)
@@ -121,7 +120,7 @@ public class BoardSurfaceRule
             _currentSequence.Complete();
         }
 
-        float currentZ = _rect.localEulerAngles.z;
+        float currentZ = _rotationRect.localEulerAngles.z;
         float targetBase = (state == TurnState.Player1) ? 0f : 180f;
 
         // すでに同じ角度なら何もしない
@@ -130,25 +129,13 @@ public class BoardSurfaceRule
 
         float direction = 1f; // ←ここを -1 にすると反時計回り固定
 
-        float targetZ;
-
-        if (direction > 0)
-        {
-            // 時計回りのみ
-            float delta = (targetBase - currentZ + 360f) % 360f;
-            targetZ = currentZ + delta;
-        }
-        else
-        {
-            // 反時計回りのみ
-            float delta = (currentZ - targetBase + 360f) % 360f;
-            targetZ = currentZ - delta;
-        }
+        float delta = (targetBase - currentZ + 360f) % 360f;
+        var targetZ = currentZ + delta;
 
         _currentSequence = DOTween.Sequence();
 
         _currentSequence.Join(
-            _rect.DOLocalRotate(
+            _rotationRect.DOLocalRotate(
                 new Vector3(0, 0, targetZ),
                 _rotateDuration,
                 RotateMode.FastBeyond360
@@ -156,7 +143,7 @@ public class BoardSurfaceRule
         ).SetEase(_ease);
 
         _currentSequence.Join(
-            _rect.DOScale(1.5f, _rotateDuration / 2)
+            _rotationRect.DOScale(1.5f, _rotateDuration / 2)
                 .SetLoops(2, LoopType.Yoyo)
         ).SetEase(_ease);
     }

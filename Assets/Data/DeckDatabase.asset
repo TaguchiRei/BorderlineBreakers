@@ -12,10 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a57aa98e9f6187b4e9f3edcd9e60164f, type: 3}
   m_Name: DeckDatabase
   m_EditorClassIdentifier: Assembly-CSharp::DeckTemplateDatabase
-  deckTemplates:
-  - Name: Test
-    cards:
-    - {fileID: 11400000, guid: 51d33a90faa361a43808b7a19e4acdb5, type: 2}
-    - {fileID: 11400000, guid: d43c71d4962a86747b1527e30259bda8, type: 2}
-    - {fileID: 11400000, guid: 2544dd0b30eaf8e4e8ab77e99b51cfa6, type: 2}
-    - {fileID: 11400000, guid: 45e0b1668294ba045b630e8fe779a613, type: 2}
+  cards:
+  - {fileID: 11400000, guid: 51d33a90faa361a43808b7a19e4acdb5, type: 2}
+  - {fileID: 11400000, guid: d43c71d4962a86747b1527e30259bda8, type: 2}
+  - {fileID: 11400000, guid: 2544dd0b30eaf8e4e8ab77e99b51cfa6, type: 2}
+  - {fileID: 11400000, guid: 45e0b1668294ba045b630e8fe779a613, type: 2}
