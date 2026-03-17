@@ -1,6 +1,9 @@
 using System;
 using UnityEngine;
 
+/// <summary>
+/// ターン全体の処理を纏めるクラス
+/// </summary>
 [Serializable]
 public class TurnRule : IUpdateRule
 {
@@ -10,11 +13,14 @@ public class TurnRule : IUpdateRule
 
     [SerializeField] private InputDispatcher _inputDispatcher;
 
-    [SerializeReference, SubclassSelector] private TimeRule _timeRule;
+    [SerializeField] private TimeRule _timeRule;
 
+    private TurnState _turnState;
+    private int _turnCount;
 
     public void StartGame()
     {
+        _turnCount = 0;
     }
 
     public void Pause()
@@ -31,5 +37,20 @@ public class TurnRule : IUpdateRule
 
     public void Update()
     {
+        _timeRule.Update();
     }
+
+    //ターンが終了した時に実行する
+    private void OnEndTurn()
+    {
+        _turnCount++;
+        _turnState = (TurnState)(_turnCount / 2);
+        _timeRule.StartGame();
+    }
+}
+
+public enum TurnState
+{
+    Player1 = 0,
+    Player2 = 1,
 }
