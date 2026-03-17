@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SceneRule : MonoBehaviour
@@ -27,11 +28,20 @@ public class SceneRule : MonoBehaviour
         _updates?.Invoke();
     }
 
+    /// <summary>
+    /// ゲームが終了したときに呼ばれる。
+    /// </summary>
+    /// <param name="state"></param>
     private void OnGameEnd(RuleState state)
     {
-        foreach (var rule in _rules)
+        if (state == RuleState.TimeOver)
         {
-            rule.Stop();
+            List<RuleState> ruleStates = new List<RuleState>();
+            foreach (var rule in _rules)
+            {
+                rule.Stop();
+                ruleStates.Add(rule.State);
+            }
         }
     }
 }
