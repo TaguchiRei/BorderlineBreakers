@@ -368,12 +368,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneRule
   _rules:
-  - rid: -2
+  - rid: 2576686098270388312
+  - rid: 2576686098270388313
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
+    - rid: 2576686098270388312
+      type: {class: TimeRule, ns: , asm: Assembly-CSharp}
+      data:
+        _timeLimit: 0
+    - rid: 2576686098270388313
+      type: {class: TurnRule, ns: , asm: Assembly-CSharp}
+      data: 
 --- !u!4 &2089494318
 Transform:
   m_ObjectHideFlags: 0

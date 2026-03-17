@@ -30,7 +30,7 @@ public interface IRule
 /// </summary>
 public enum RuleState
 {
-    Playing,
-    GameOver,
-    GameClear
+    TimeOver,
+    Player1Win,
+    Player2Win,
 }

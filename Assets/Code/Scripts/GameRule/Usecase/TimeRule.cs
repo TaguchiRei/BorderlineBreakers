@@ -4,7 +4,7 @@ using UnityEngine;
 [Serializable]
 public class TimeRule : IUpdateRule
 {
-    public RuleState State { get; }
+    public RuleState State { get; private set; }
     public event Action<RuleState> OnGameEndAction;
 
     [SerializeField] private float _timeLimit;
@@ -39,10 +39,11 @@ public class TimeRule : IUpdateRule
         {
             return;
         }
-        
+
         _totalTime += Time.deltaTime;
         if (_totalTime >= _timeLimit)
         {
+            State = RuleState.TimeOver;
             Stop();
             OnGameEndAction?.Invoke(State);
         }
