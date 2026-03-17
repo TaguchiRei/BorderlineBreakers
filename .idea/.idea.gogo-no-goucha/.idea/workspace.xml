@@ -7,7 +7,7 @@
     <list default="true" id="ac8af4d2-dd93-4376-b700-f9da7f950995" name="変更" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.gogo-no-goucha/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.gogo-no-goucha/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/Code/Scripts/CardSystem/CardInstance.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Code/Scripts/CardSystem/CardInstance.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/TurnRule.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/TurnRule.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/BoardSurfaceRule.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/Usecase/BoardSurfaceRule.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

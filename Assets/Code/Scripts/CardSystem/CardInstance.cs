@@ -45,11 +45,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private bool _isDragging;
     private bool _canDrop;
 
-    // --- キャッシュ系 ---
-    private readonly List<RaycastResult> _raycastResults = new();
-    private PointerEventData _pointerData;
-
-    private GridTile[] _previewTiles;
+    private GridTile[,] _previewTiles;
     private readonly List<GridTile> _lastPreviewTiles = new();
     private readonly List<(GridTile, bool)> _colorTiles = new();
 
@@ -68,8 +64,6 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         _rectTransform = GetComponent<RectTransform>();
         _canvasGroup = GetComponent<CanvasGroup>();
         _cardWindowGroup = cardPaintArea.GetComponent<CanvasGroup>();
-
-        _pointerData = new PointerEventData(EventSystem.current);
     }
 
     private void Start()
@@ -159,97 +153,129 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         _cardWindowGroup.DOFade(0.25f, 0.1f).SetEase(Ease.InSine);
 
         _originalParent = transform.parent;
-        transform.SetParent(_canvas.transform);
+
+        // ワールド座標を維持したままCanvasへ
+        transform.SetParent(_canvas.transform, true);
 
         returnTween?.Kill();
         ToggleInteraction(false);
+
+        if (_previewTiles == null)
+        {
+            _previewTiles = _iBoardInstance.GetAllTiles();
+        }
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        _pointerData.position = eventData.position;
+        // ワールド座標で移動
+        Vector3 worldPos = _rectTransform.position;
+        worldPos += (Vector3)(eventData.delta / _canvas.scaleFactor);
+        _rectTransform.position = worldPos;
 
-        _raycastResults.Clear();
-        EventSystem.current.RaycastAll(_pointerData, _raycastResults);
+        if (_previewTiles == null) return;
 
-        if (_raycastResults.Count > 0 &&
-            _raycastResults[0].gameObject.TryGetComponent<GridTile>(out var gridTile))
+        Vector3 centerPos = _rectTransform.TransformPoint(_rectTransform.rect.center);
+
+        GridTile nearestTile = null;
+        float minDist = float.MaxValue;
+
+        int width = _iBoardInstance.GridSize.x;
+        int height = _iBoardInstance.GridSize.y;
+
+        // 最近傍タイル探索
+        for (int x = 0; x < width; x++)
         {
-            if (_previewTiles == null)
+            for (int y = 0; y < height; y++)
             {
-                _previewTiles = gridTile.transform.parent.GetComponentsInChildren<GridTile>();
-            }
+                var tile = _previewTiles[x, y];
+                var rect = tile.GetComponent<RectTransform>();
+                Vector3 tilePos = rect.TransformPoint(rect.rect.center);
 
-            // 前回のプレビューをクリア
-            foreach (var tile in _lastPreviewTiles)
-            {
-                tile.TogglePreview(false, Color.clear);
-            }
+                float dist = (tilePos - centerPos).sqrMagnitude;
 
-            _lastPreviewTiles.Clear();
-
-            var gridPos = gridTile.GridPosition;
-
-            bool canDrop = false;
-            bool outside = false;
-
-            _colorTiles.Clear();
-
-            for (int x = 0; x < _cardData.grid.width; x++)
-            {
-                for (int y = 0; y < _cardData.grid.height; y++)
+                if (dist < minDist)
                 {
-                    int boardX = gridPos.x + x;
-                    int boardY = gridPos.y + y;
-
-                    if (boardX >= _iBoardInstance.GridSize.x || boardY >= _iBoardInstance.GridSize.y)
-                    {
-                        outside = true;
-                        continue;
-                    }
-
-                    var grid = _previewTiles[boardX + boardY * _iBoardInstance.GridSize.x];
-                    bool hasTile = _cardData.grid.Get(x, y);
-
-                    _colorTiles.Add((grid, hasTile));
-
-                    if (!hasTile || canDrop) continue;
-                    foreach (var offset in CheckPositions)
-                    {
-                        int checkX = boardX + offset.x;
-                        int checkY = boardY + offset.y;
-
-                        // 範囲チェック
-                        if (checkX < 0 || checkY < 0 ||
-                            checkX >= _iBoardInstance.GridSize.x ||
-                            checkY >= _iBoardInstance.GridSize.y)
-                        {
-                            continue;
-                        }
-
-                        if (_iBoardInstance.BoardState[checkX, checkY].ToString() == _currentTurn.ToString())
-                        {
-                            canDrop = true;
-                            break; 
-                        }
-                    }
+                    minDist = dist;
+                    nearestTile = tile;
                 }
-            }
-
-            _canDrop = canDrop & !outside;
-
-            var color = _canDrop ? _canDropColor : _cantDropColor;
-
-            foreach (var (tile, hasTile) in _colorTiles)
-            {
-                tile.TogglePreview(hasTile, hasTile ? color : Color.clear);
-                if (hasTile) _lastPreviewTiles.Add(tile);
             }
         }
 
-        var pos = _rectTransform.anchoredPosition;
-        pos += eventData.delta / _canvas.scaleFactor;
-        _rectTransform.anchoredPosition = pos;
+        if (nearestTile == null) return;
+
+        // 前回プレビュークリア
+        foreach (var tile in _lastPreviewTiles)
+        {
+            tile.TogglePreview(false, Color.clear);
+        }
+
+        _lastPreviewTiles.Clear();
+
+        var gridPos = nearestTile.GridPosition;
+
+        bool canDrop = false;
+        bool outside = false;
+
+        _colorTiles.Clear();
+
+        // 中心基準オフセット
+        int offsetX = _cardData.grid.width / 2;
+        int offsetY = _cardData.grid.height / 2;
+
+        for (int x = 0; x < _cardData.grid.width; x++)
+        {
+            for (int y = 0; y < _cardData.grid.height; y++)
+            {
+                int boardX = gridPos.x + x - offsetX;
+                int boardY = gridPos.y + y - offsetY;
+
+                // 負方向も含めた範囲チェック
+                if (boardX < 0 || boardY < 0 ||
+                    boardX >= _iBoardInstance.GridSize.x ||
+                    boardY >= _iBoardInstance.GridSize.y)
+                {
+                    outside = true;
+                    continue;
+                }
+
+                var grid = _previewTiles[boardX, boardY];
+                bool hasTile = _cardData.grid.Get(x, y);
+
+                _colorTiles.Add((grid, hasTile));
+
+                if (!hasTile || canDrop) continue;
+
+                foreach (var offset in CheckPositions)
+                {
+                    int checkX = boardX + offset.x;
+                    int checkY = boardY + offset.y;
+
+                    if (checkX < 0 || checkY < 0 ||
+                        checkX >= _iBoardInstance.GridSize.x ||
+                        checkY >= _iBoardInstance.GridSize.y)
+                    {
+                        continue;
+                    }
+
+                    if (_iBoardInstance.BoardState[checkX, checkY].ToString() == _currentTurn.ToString())
+                    {
+                        canDrop = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        _canDrop = canDrop & !outside;
+
+        var color = _canDrop ? _canDropColor : _cantDropColor;
+
+        foreach (var (tile, hasTile) in _colorTiles)
+        {
+            tile.TogglePreview(hasTile, hasTile ? color : Color.clear);
+            if (hasTile) _lastPreviewTiles.Add(tile);
+        }
     }
 
     public void OnPointerUp(PointerEventData eventData)

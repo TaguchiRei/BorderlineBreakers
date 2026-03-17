@@ -12,6 +12,11 @@ public class BoardSurfaceRule : IBoard
 
     public int BorderHeight => _borderHeight + _gridSize.y / 2;
 
+    public GridTile[,] GetAllTiles()
+    {
+        return _board;
+    }
+
     public int Result => _borderHeight;
 
     [HideInInspector] public Color DefaultColor = Color.white;
@@ -217,6 +222,8 @@ public interface IBoard
     ColorState[,] BoardState { get; }
 
     int BorderHeight { get; }
+
+    GridTile[,] GetAllTiles();
 }
 
 public enum ColorState
