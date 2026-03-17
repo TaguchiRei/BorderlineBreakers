@@ -12,7 +12,8 @@ public class BoardSurfaceRule : IBoard
     public ColorState[,] BoardState => _colorStates;
 
     private List<PlacedCard> _placedCards = new();
-
+    private int[,] _occupancyGrid; // Tile-to-InstanceId mapping
+    private int _nextInstanceId = 1;
 
     public int BorderHeight => _borderHeight + _gridSize.y / 2;
 
@@ -64,6 +65,7 @@ public class BoardSurfaceRule : IBoard
 
         _board = new GridTile[_gridSize.x, _gridSize.y];
         _colorStates = new ColorState[_gridSize.x, _gridSize.y];
+        _occupancyGrid = new int[_gridSize.x, _gridSize.y];
         _gridPanel.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         _gridPanel.constraintCount = _gridSize.x;
 
@@ -91,14 +93,101 @@ public class BoardSurfaceRule : IBoard
         _borderBasePosition = _borderLineRect.anchoredPosition;
     }
 
-    public void RegisterUsedCard(TurnState player, CardData card)
+    public void RegisterPlacedCard(ColorState owner, CardData card, List<Vector2Int> positions)
     {
-        if (player == TurnState.Player1)
+        var placedCard = new PlacedCard
         {
-            
+            InstanceId = _nextInstanceId++,
+            CardData = card,
+            CoveredPositions = new List<Vector2Int>(positions),
+            Owner = owner
+        };
+        _placedCards.Add(placedCard);
+
+        foreach (var pos in positions)
+        {
+            _occupancyGrid[pos.x, pos.y] = placedCard.InstanceId;
         }
-        else
+    }
+
+    /// <summary>
+    /// 条件を満たすカードをチェックし、デッキに戻す
+    /// </summary>
+    public void CheckAndRemoveCards(IDeckRule deckRule)
+    {
+        List<PlacedCard> toRemove = new();
+
+        foreach (var card in _placedCards)
         {
+            bool shouldRemove = false;
+
+            // 1. 完全被覆チェック
+            bool isCovered = true;
+            foreach (var pos in card.CoveredPositions)
+            {
+                if (_occupancyGrid[pos.x, pos.y] == card.InstanceId)
+                {
+                    isCovered = false;
+                    break;
+                }
+            }
+
+            if (isCovered)
+            {
+                shouldRemove = true;
+            }
+            else
+            {
+                // 2. ボーダーライン越えチェック
+                bool completelyAcross = true;
+                int borderY = BorderHeight;
+
+                foreach (var pos in card.CoveredPositions)
+                {
+                    if (card.Owner == ColorState.Player1)
+                    {
+                        if (pos.y <= borderY)
+                        {
+                            completelyAcross = false;
+                            break;
+                        }
+                    }
+                    else if (card.Owner == ColorState.Player2)
+                    {
+                        if (pos.y >= borderY)
+                        {
+                            completelyAcross = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (completelyAcross) shouldRemove = true;
+            }
+
+            if (shouldRemove)
+            {
+                toRemove.Add(card);
+            }
+        }
+
+        foreach (var card in toRemove)
+        {
+            deckRule.ReturnToDeck(card.CardData, card.Owner);
+            RemovePlacedCard(card);
+        }
+    }
+
+    private void RemovePlacedCard(PlacedCard card)
+    {
+        _placedCards.Remove(card);
+        foreach (var pos in card.CoveredPositions)
+        {
+            if (_occupancyGrid[pos.x, pos.y] == card.InstanceId)
+            {
+                _occupancyGrid[pos.x, pos.y] = 0;
+                ChangeColor(pos, ColorState.None);
+            }
         }
     }
 
