@@ -10,6 +10,7 @@ public interface IRule
     /// 
     /// </summary>
     RuleState State { get; }
+
     event Action<RuleState> OnGameEndAction;
 
     public void StartGame();
@@ -31,6 +32,9 @@ public interface IRule
 public enum RuleState
 {
     TimeOver,
+    Player1Perfect,
     Player1Win,
+    Draw,
     Player2Win,
+    Player2Perfect,
 }

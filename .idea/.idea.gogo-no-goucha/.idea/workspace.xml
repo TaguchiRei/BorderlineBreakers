@@ -4,7 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ac8af4d2-dd93-4376-b700-f9da7f950995" name="変更" comment="" />
+    <list default="true" id="ac8af4d2-dd93-4376-b700-f9da7f950995" name="変更" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.gogo-no-goucha/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.gogo-no-goucha/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/View/SceneRule.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Code/Scripts/GameRule/View/SceneRule.cs" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -31,7 +34,7 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "develop",
+    "git-widget-placeholder": "feature/ingame/gameroop",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -102,6 +105,7 @@
       <workItem from="1773723747092" duration="12429000" />
       <workItem from="1773750235722" duration="88000" />
       <workItem from="1773750365728" duration="1945000" />
+      <workItem from="1773763470337" duration="1398000" />
     </task>
     <servers />
   </component>
