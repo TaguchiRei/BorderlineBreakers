@@ -31,7 +31,7 @@ public class BoardSurfaceRule
     private Sequence _currentSequence;
     private RectTransform _rect;
 
-    private int _borderHeight = 0;
+    private int _borderHeight;
     private Vector2 _borderBasePosition;
     private float _borderMoveLength;
 
@@ -79,7 +79,6 @@ public class BoardSurfaceRule
     /// <returns></returns>
     public bool MoveBorder(bool isUp)
     {
-        Debug.Log($"Move Border {isUp} {_borderHeight}");
         if (isUp)
         {
             if ((_gridSize.y / 2) - 1 > _borderHeight)

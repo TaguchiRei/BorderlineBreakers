@@ -31,6 +31,7 @@ public class TurnRule : IUpdateRule
         _boardSurfaceRule.DefaultColor = _defaultColor;
         _boardSurfaceRule.Player1Color = _player1Color;
         _boardSurfaceRule.Player2Color = _player2Color;
+        
     }
 
     public void Pause()
@@ -58,6 +59,8 @@ public class TurnRule : IUpdateRule
         _timeRule.StartGame();
     }
 
+#if UNITY_EDITOR
+
     private int testInt = 0;
 
     public void TurnRuleTest()
@@ -70,6 +73,7 @@ public class TurnRule : IUpdateRule
     {
         _boardSurfaceRule.MoveBorder(isUp);
     }
+#endif
 }
 
 public enum TurnState
