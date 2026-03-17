@@ -30,9 +30,8 @@ public class CardHandRule : IRule
 
             (allCards[i], allCards[j]) = (allCards[j], allCards[i]);
         }
-
-        const int MAX_HAND_SIZE = 4;
-        handManager.GenerateCard(allCards.Take(MAX_HAND_SIZE));
+        
+        handManager.GenerateCard(allCards);
         input.EnableInput();
     }
 

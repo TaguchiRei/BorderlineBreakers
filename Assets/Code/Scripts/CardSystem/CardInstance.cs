@@ -93,6 +93,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         // 元の親とインデックスを記憶
         //TODO: カードがドラックされた時、見た目をプレビュー表示に変える
         _originalParent = transform.parent;
+        transform.SetParent(_canvas.transform);
 
         returnTween?.Kill();
 
