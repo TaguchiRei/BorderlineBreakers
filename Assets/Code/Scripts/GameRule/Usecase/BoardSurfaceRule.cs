@@ -2,9 +2,7 @@ using System;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
-using UsefulAttribute;
 using Object = UnityEngine.Object;
-using Random = System.Random;
 
 [Serializable]
 public class BoardSurfaceRule
@@ -18,6 +16,7 @@ public class BoardSurfaceRule
     [SerializeField] private float _rotateDuration = 0.5f;
 
     private Image[,] _board;
+    private ColorState[,] _colorState;
     private Sequence _currentSequence;
     private RectTransform _rect;
 
@@ -28,6 +27,7 @@ public class BoardSurfaceRule
     {
         _rect = _gridPanel.gameObject.GetComponent<RectTransform>();
         _board = new Image[_gridSize.x, _gridSize.y];
+        _colorState = new ColorState[_gridSize.x, _gridSize.y];
         _gridPanel.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         _gridPanel.constraintCount = _gridSize.x;
 
@@ -88,4 +88,16 @@ public class BoardSurfaceRule
                 .SetLoops(2, LoopType.Yoyo)
         ).SetEase(_ease);
     }
+
+    public void ChangeColor(Vector2Int position, ColorState colorState)
+    {
+        
+    }
+}
+
+public enum ColorState
+{
+    None = 0,
+    Player1 = 1,
+    Player2 = 2,
 }
