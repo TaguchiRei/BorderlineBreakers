@@ -14,6 +14,7 @@ public class TurnRule : IUpdateRule
     [SerializeField] private InputDispatcher _inputDispatcher;
 
     [SerializeField] private TimeRule _timeRule;
+    [SerializeField] private BoardSurfaceRule _boardSurfaceRule;
 
     private TurnState _turnState;
     private int _turnCount;
@@ -21,10 +22,12 @@ public class TurnRule : IUpdateRule
     public void StartGame()
     {
         _turnCount = 0;
+        _turnState = TurnState.Player1;
     }
 
     public void Pause()
     {
+        
     }
 
     public void Resume()
