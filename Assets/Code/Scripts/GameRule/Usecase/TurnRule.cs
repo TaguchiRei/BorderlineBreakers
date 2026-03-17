@@ -65,6 +65,11 @@ public class TurnRule : IUpdateRule
         testInt++;
         _boardSurfaceRule.TurnChange((TurnState)(testInt %= 2));
     }
+
+    public void TestMoveBorder(bool isUp)
+    {
+        _boardSurfaceRule.MoveBorder(isUp);
+    }
 }
 
 public enum TurnState
