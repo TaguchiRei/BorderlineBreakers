@@ -16,6 +16,7 @@ public class TimeRule : IUpdateRule
     public void StartGame()
     {
         _totalTime = 0;
+        _isGameEnd = false;
     }
 
     public void Pause()

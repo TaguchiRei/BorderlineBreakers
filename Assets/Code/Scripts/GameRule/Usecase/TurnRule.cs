@@ -37,6 +37,8 @@ public class TurnRule : IUpdateRule, ITurnManagement
         //開始演出を入れるならここから下を分離する
         _deckRule.StartGame();
         _boardSurfaceRule.Start();
+        _timeRule.OnGameEndAction += OnEndTurn;
+        _timeRule.StartGame();
     }
 
     public void Pause()
@@ -74,7 +76,6 @@ public class TurnRule : IUpdateRule, ITurnManagement
         }
 
         OnEndTurn();
-        _boardSurfaceRule.TurnChange();
     }
 
     public void ClearBoard()
@@ -83,12 +84,15 @@ public class TurnRule : IUpdateRule, ITurnManagement
     }
 
     //ターンが終了した時に実行する
-    private void OnEndTurn()
+    private void OnEndTurn(RuleState state = default)
     {
+        Debug.Log("End Turn");
         _timeRule.Stop();
         _deckRule.EndTurn();
         _turnCount++;
         _turnState = (TurnState)(_turnCount % 2);
+
+        _boardSurfaceRule.TurnChange(_turnState, OnStartTurn);
     }
 
     private void OnStartTurn()
