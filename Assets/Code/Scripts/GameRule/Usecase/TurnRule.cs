@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -65,16 +66,18 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _timeRule.Update();
     }
 
-    public void SetCard(Vector2Int[] positions)
+    public void SetCard(List<Vector2Int> positions)
     {
         ColorState color;
         if (_turnState == TurnState.Player1)
         {
             color = ColorState.Player1;
+            Debug.Log("Player 1 turn");
         }
         else
         {
             color = ColorState.Player2;
+            Debug.Log("Player 2 turn");
         }
 
         foreach (var gridPos in positions)
@@ -155,7 +158,7 @@ public enum TurnState
 
 public interface ITurnManagement
 {
-    void SetCard(Vector2Int[] positions);
+    void SetCard(List<Vector2Int> positions);
 
     void ClearBoard();
 

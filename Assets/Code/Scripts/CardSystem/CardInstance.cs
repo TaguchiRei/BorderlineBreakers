@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -41,6 +42,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private Tweener returnTween;
 
     private IBoard _iBoardInstance;
+    private ITurnManagement _turnManagement;
 
     private bool _isDragging;
     private bool _canDrop;
@@ -79,10 +81,10 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     public void Init(CardData cardData, Color color = default)
     {
-        ServiceLocator.Instance.Get<ITurnManagement>(out var turn);
         ServiceLocator.Instance.Get(out _iBoardInstance);
+        ServiceLocator.Instance.Get(out _turnManagement);
 
-        _currentTurn = turn.CurrentTurn;
+        _currentTurn = _turnManagement.CurrentTurn;
         _cardData = cardData;
 
         cardImage.sprite = cardData.CardDesign;
@@ -246,11 +248,13 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
                 if (!hasTile || canDrop) continue;
 
+                //タイルが存在し、まだcanDropがfalseの場合
                 foreach (var offset in CheckPositions)
                 {
                     int checkX = boardX + offset.x;
                     int checkY = boardY + offset.y;
 
+                    //オフセットをかけた位置が範囲外ならスキップ
                     if (checkX < 0 || checkY < 0 ||
                         checkX >= _iBoardInstance.GridSize.x ||
                         checkY >= _iBoardInstance.GridSize.y)
@@ -258,6 +262,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                         continue;
                     }
 
+                    //オフセットをかけた位置が同じ色だったらcanDropをtrueにする
                     if (_iBoardInstance.BoardState[checkX, checkY].ToString() == _currentTurn.ToString())
                     {
                         canDrop = true;
@@ -274,7 +279,10 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         foreach (var (tile, hasTile) in _colorTiles)
         {
             tile.TogglePreview(hasTile, hasTile ? color : Color.clear);
-            if (hasTile) _lastPreviewTiles.Add(tile);
+            if (hasTile)
+            {
+                _lastPreviewTiles.Add(tile);
+            }
         }
     }
 
@@ -282,10 +290,26 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     {
         _isDragging = false;
 
-        foreach (var tile in _lastPreviewTiles)
+        if (_canDrop)
         {
-            tile.TogglePreview(false, Color.clear);
+            Debug.Log("Drop");
+            List<Vector2Int> paintTilePositions = new();
+            foreach (var tile in _lastPreviewTiles)
+            {
+                tile.TogglePreview(false, Color.clear);
+                paintTilePositions.Add(tile.GridPosition);
+            }
+
+            _turnManagement.SetCard(paintTilePositions);
         }
+        else
+        {
+            foreach (var tile in _lastPreviewTiles)
+            {
+                tile.TogglePreview(false, Color.clear);
+            }
+        }
+
 
         _lastPreviewTiles.Clear();
 
@@ -315,3 +339,4 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         returnTween?.Kill();
     }
 }
+

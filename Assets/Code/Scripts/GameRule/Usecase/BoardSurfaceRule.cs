@@ -163,6 +163,7 @@ public class BoardSurfaceRule : IBoard
 
     public void ChangeColor(Vector2Int position, ColorState colorState)
     {
+        Debug.Log($"position {position}, colorState {colorState}");
         _colorStates[position.x, position.y] = colorState;
 
         switch (colorState)
