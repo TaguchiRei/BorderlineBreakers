@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using DG.Tweening;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -40,7 +39,8 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private CanvasGroup _cardWindowGroup;
     private Canvas _canvas;
     private CardData _cardData;
-    private Tweener returnTween;
+    private Tweener _returnTween;
+    private TileEffect _tileEffect;
 
     private IBoard _iBoardInstance;
     private ITurnManagement _turnManagement;
@@ -51,8 +51,10 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private int _cardId;
 
     private GridTile[,] _previewTiles;
+
     // (タイル, 有効マスか, 破棄マスか)
     private readonly List<(GridTile tile, bool hasTile, bool isDiscard)> _colorTiles = new();
+
     // (タイル, 破棄マスか)
     private readonly List<(GridTile tile, bool isDiscard)> _lastPreviewTiles = new();
 
@@ -86,6 +88,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private void Start()
     {
         ToggleInteraction(false);
+        ServiceLocator.Instance.Get(out _tileEffect);
     }
 
     private void ToggleInteraction(bool enable)
@@ -175,7 +178,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         _originalParent = transform.parent;
         transform.SetParent(_canvas.transform, true);
 
-        returnTween?.Kill();
+        _returnTween?.Kill();
         ToggleInteraction(false);
 
         if (_previewTiles == null)
@@ -328,20 +331,30 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             foreach (var (tile, isDiscard) in _lastPreviewTiles)
             {
                 tile.TogglePreview(false, Color.clear);
-                // 破棄マスは設置リストに含めない
                 if (!isDiscard)
                 {
                     paintTilePositions.Add(tile.GridPosition);
-                    
+                }
+                else
+                {
+                    _tileEffect?.PlayEffect(tile.GetComponent<RectTransform>().position);
                 }
             }
+
+            _lastPreviewTiles.Clear();
+
+            // Destroy前にトゥイーンをすべて止める
+            _returnTween?.Kill();
+            DOTween.Kill(gameObject);   // このGameObjectに紐づく全トゥイーンをKill
+
             _turnManagement.SetCard(paintTilePositions, _cardId);
+            Destroy(gameObject);        // Destroyはここだけ・最後に
+            return;                     // ← 以降の処理（Fade等）をスキップ
         }
-        else
-        {
-            foreach (var (tile, _) in _lastPreviewTiles)
-                tile.TogglePreview(false, Color.clear);
-        }
+
+        // _canDrop == false のときのみ元に戻す
+        foreach (var (tile, _) in _lastPreviewTiles)
+            tile.TogglePreview(false, Color.clear);
 
         _lastPreviewTiles.Clear();
 
@@ -356,7 +369,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     {
         Vector3 targetWorldPos = _originalParent.position;
 
-        returnTween = transform
+        _returnTween = transform
             .DOMove(targetWorldPos, returnDuration)
             .SetEase(returnEase)
             .OnComplete(() =>
@@ -368,7 +381,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     private void OnDestroy()
     {
-        returnTween?.Kill();
+        _returnTween?.Kill();
     }
 
     private bool GetRotatedGridValue(int x, int y)

@@ -1,4 +1,4 @@
-# This .gitignore file should be placed at the root of your Unity project directory
+﻿# This .gitignore file should be placed at the root of your Unity project directory
 #
 # Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore
 .utmp/
@@ -79,7 +79,10 @@ InitTestScene*.unity*
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
-Assets/Art/
+<<<<<<< HEAD
+=======
+>>>>>>> feature/ingame/timer
+Assets/Art/Fonts/
 Assets/Art/Materials/
 Assets/Art/Models/
 Assets/Art/Textures/

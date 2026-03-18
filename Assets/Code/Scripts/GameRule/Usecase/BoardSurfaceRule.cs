@@ -82,9 +82,6 @@ public class BoardSurfaceRule : IBoard
 
         _borderMoveLength = Mathf.Abs(upper - lower);
         _borderBasePosition = _borderLineRect.anchoredPosition;
-
-        // ★デバッグログ
-        Debug.Log($"[Board Init] upper={upper} lower={lower} borderMoveLength={_borderMoveLength} borderBasePos={_borderBasePosition} BorderHeight={BorderHeight}");
     }
 
     public void RegisterPlacedCard(ColorState owner, CardData card, List<Vector2Int> positions)
@@ -112,8 +109,7 @@ public class BoardSurfaceRule : IBoard
         foreach (var card in _placedCards)
         {
             bool shouldRemove = false;
-
-            // 仕様6: 完全被覆チェック
+            
             bool isCovered = true;
             foreach (var pos in card.CoveredPositions)
             {
@@ -125,8 +121,7 @@ public class BoardSurfaceRule : IBoard
             }
 
             if (isCovered) shouldRemove = true;
-
-            // 仕様5: 自陣外チェック
+            
             if (!shouldRemove)
             {
                 int borderY = BorderHeight;

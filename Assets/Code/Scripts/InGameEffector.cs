@@ -1,0 +1,100 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.UI;
+using UsefulAttribute;
+using UsefulTools.AutoGenerate;
+
+public class InGameEffector : MonoBehaviour
+{
+    [SerializeField]
+    private Animator _animator;
+
+    [SerializeField]
+    private Text _bannerText;
+
+    [SerializeField]
+    private Text _aboveText;
+
+    [SerializeField]
+    private Text _belowText;
+
+    [SerializeField]
+    private ResultTextPair[] _resultTextPair;
+
+    [Serializable]
+    public struct ResultTextPair
+    {
+        public RuleState State;
+        public string AboveText;
+        public string BelowText;
+        public Font AboveFont;
+        public Font BelowFont;
+    }
+
+    [MethodExecutor("Result")]
+    private async void ResultTest()
+    {
+        UpdateResultText(RuleState.Player1Win, Color.red);
+        ShowResult();
+        await Task.Delay(3000);
+        UpdateResultText(RuleState.Player2Win, Color.blue);
+        ShowResult();
+        await Task.Delay(3000);
+        UpdateResultText(RuleState.Player1Perfect, Color.red);
+        ShowResult();
+        await Task.Delay(3000);
+        UpdateResultText(RuleState.Player2Perfect, Color.blue);
+        ShowResult();
+        await Task.Delay(3000);
+        UpdateResultText(RuleState.Draw, Color.white);
+        ShowResult();
+    }
+
+    public void UpdateResultText(RuleState resultState, Color textColor)
+    {
+        var resultData = _resultTextPair.FirstOrDefault(pair => pair.State == resultState);
+        _aboveText.text = resultData.AboveText;
+        _belowText.text = resultData.BelowText;
+        
+        if (resultData.AboveFont != null)
+        {
+            _aboveText.font = resultData.AboveFont;
+        }
+        if (resultData.BelowFont != null)
+        {
+            _belowText.font = resultData.BelowFont;
+        }
+        
+        _belowText.color = textColor;
+    }
+
+    public void ShowResult()
+    {
+        _animator.SetTrigger("Result");
+    }
+
+    public void KnockOut(Color textColor)
+    {
+        _bannerText.text = "KNOCK OUT!";
+        _bannerText.color = textColor;
+        _animator.SetTrigger("KnockOut");
+    }
+
+    public void ShowNextTurnAnimation(int turn)
+    {
+        _bannerText.text = $"残り {turn} ターン";
+        _animator.SetTrigger("NextTurn");
+    }
+
+    public void ReplayButton()
+    {
+        GameSceneManager.Instance.LoadScene(InListSceneName.InGame);
+    }
+
+    public void TitleButton()
+    {
+        GameSceneManager.Instance.LoadScene(InListSceneName.Title);
+    }
+}
