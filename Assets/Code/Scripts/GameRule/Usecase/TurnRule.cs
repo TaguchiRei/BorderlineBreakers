@@ -74,6 +74,10 @@ public class TurnRule : IUpdateRule, ITurnManagement
         {
             _player2DiscardedCount++;
         }
+
+        _inGameUIController.UpdateRemainTileCount(Mathf.Max(_specialCount - DiscardedTiles, 0));
+        _inGameUIController.UpdateColorBar((float)_player1DiscardedCount /
+                                           (_player1DiscardedCount + _player2DiscardedCount));
     }
 
     public void Pause()
@@ -121,9 +125,9 @@ public class TurnRule : IUpdateRule, ITurnManagement
         }
 
         _boardSurfaceRule.ReleaseAllCards(_deckRule);
+        OnEndTurn();
         _boardSurfaceRule.ChangeColor(new(2, 0), ColorState.Player2);
         _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
-        OnEndTurn();
     }
 
     private void OnEndTurn(RuleState state = default)
@@ -132,11 +136,14 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
         Sequence seq = DOTween.Sequence();
 
-        while (DiscardedTiles >= _specialCurrentCount)
+        if (DiscardedTiles >= _specialCurrentCount)
         {
-            _specialCurrentCount += _specialCount;
             seq.AppendCallback(ShowSpecialSeq);
-            seq.AppendInterval(3f);
+            seq.AppendInterval(2.8f);
+            while (DiscardedTiles >= _specialCurrentCount)
+            {
+                _specialCurrentCount += _specialCount;
+            }
         }
 
         if (_turnCount >= _turnLimit)
@@ -245,11 +252,18 @@ public class TurnRule : IUpdateRule, ITurnManagement
         }
         else
         {
+            text = "楽しい気分になった";
+            color = Color.white;
+        }
+        /*
+        else
+        {
             // 盤面が中心を境に反転する
             _boardSurfaceRule.FlipBoardVertical();
             text = $"これぞ逆転の一手！";
             color = Color.crimson;
         }
+        */
 
         _inGameEffector.ShowAnyTextAnimation(text, color);
     }

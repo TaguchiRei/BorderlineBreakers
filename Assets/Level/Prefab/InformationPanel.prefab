@@ -520,9 +520,9 @@ MonoBehaviour:
   maxTurnText: {fileID: 641787349699775962}
   borderCountText: {fileID: 4566408466490431220}
   timeLimitBar: {fileID: 4101166447153233826}
-  remainTileCountText: {fileID: 0}
-  redBar: {fileID: 0}
-  blueBar: {fileID: 0}
+  remainTileCountText: {fileID: 7967749285869842815}
+  redBar: {fileID: 5618077371345963849}
+  blueBar: {fileID: 1762757235408717586}
 --- !u!1 &4452923566447984569
 GameObject:
   m_ObjectHideFlags: 0
