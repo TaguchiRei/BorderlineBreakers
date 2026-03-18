@@ -108,7 +108,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         SetRotation(_currentTurn == TurnState.Player2);
 
-        cardImage.sprite = cardData.CardDesign;
+        // cardImage.sprite = cardData.CardDesign;
         cardText.text = cardData.CardName;
 
         var grid = cardData.grid;
