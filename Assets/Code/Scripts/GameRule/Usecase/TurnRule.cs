@@ -136,7 +136,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         {
             _specialCurrentCount += _specialCount;
             seq.AppendCallback(ShowSpecialSeq);
-            seq.AppendInterval(2.5f);
+            seq.AppendInterval(3f);
         }
 
         if (_turnCount >= _turnLimit)
