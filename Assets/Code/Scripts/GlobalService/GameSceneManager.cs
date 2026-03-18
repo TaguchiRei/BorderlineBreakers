@@ -22,5 +22,14 @@ public class GameSceneManager : MonoBehaviour
     public void LoadScene(InListSceneName sceneName)
     {
         SceneManager.LoadScene(sceneName.ToString());
+        switch (sceneName)
+        {
+            case InListSceneName.Title:
+                SoundManager.Instance.PlayBGM(BGMType.BGM_Title);
+                break;
+            case InListSceneName.InGame:
+                SoundManager.Instance.PlayBGM(BGMType.BGM_InGame);
+                break;
+        }
     }
 }

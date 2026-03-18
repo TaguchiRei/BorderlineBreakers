@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a06f7525c6754e94f9707d3824687163, type: 3}
+  m_Name: SETypeLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::UsefulTools.AutoGenerate.SETypeLibrary
+  Clips:
+  - Type: 0
+    Clip: {fileID: 8300000, guid: ede3178f97e97224eb8ad5ed225c7687, type: 3}
+  - Type: 1
+    Clip: {fileID: 8300000, guid: 6cd78fe4c7a9bfa44807ead15bbe2806, type: 3}
+  - Type: 2
+    Clip: {fileID: 8300000, guid: 00d1fcb1f55bcc94b9f283c2fa948f2d, type: 3}
+  - Type: 3
+    Clip: {fileID: 8300000, guid: dec53749eb7b39f4da586052ef08c243, type: 3}
+  - Type: 4
+    Clip: {fileID: 8300000, guid: dfb2adc0d4fe6994ab5f5cb3f9465ea8, type: 3}
+  - Type: 5
+    Clip: {fileID: 8300000, guid: 7bd05c0dd00e8234dab2e2c87dfb3e4c, type: 3}
