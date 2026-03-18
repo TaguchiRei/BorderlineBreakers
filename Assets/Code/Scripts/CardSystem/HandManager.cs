@@ -95,6 +95,7 @@ public class HandManager : MonoBehaviour
     {
         foreach (var cardInstance in _cardInstances)
         {
+            if (cardInstance == null) continue;
             Destroy(cardInstance.gameObject);
         }
     }
