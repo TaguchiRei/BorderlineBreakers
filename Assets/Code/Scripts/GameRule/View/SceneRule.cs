@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UsefulAttribute;
+using UsefulTools.AutoGenerate;
 
 public class SceneRule : MonoBehaviour
 {
@@ -61,6 +62,7 @@ public class SceneRule : MonoBehaviour
         else
         {
             _inGameEffector.ShowResult();
+            SoundManager.Instance.PlayBGM(BGMType.BGM_Result);
         }
     }
 }

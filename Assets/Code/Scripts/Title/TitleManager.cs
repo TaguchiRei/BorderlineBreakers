@@ -57,6 +57,7 @@ public class TitleManager : MonoBehaviour
 
     public void StartGame()
     {
+        SoundManager.Instance.PlaySE(SEType.ButtonClick);
         GameSceneManager.Instance.LoadScene(InListSceneName.InGame);
     }
 
