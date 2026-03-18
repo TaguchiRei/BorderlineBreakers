@@ -298,10 +298,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 _lastPreviewTiles.Add(tile);
         }
 
-        _colorTiles.Clear();
-
-        // ★デバッグログ（確認後に削除してください）
-        Debug.Log($"[Border] turn={_currentTurn} nearestRaw={nearestTile.GridPosition} borderY={borderY} exceedsBorder={exceedsBorder} canDrop={canDrop} outside={outside}");
+        _colorTiles.Clear();     
     }
 
     public void OnPointerUp(PointerEventData eventData)
