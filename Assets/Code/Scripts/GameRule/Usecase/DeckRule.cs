@@ -65,7 +65,19 @@ public class DeckRule : IDeckRule
                 {
                     _handRule.GenerateBomb = true;
                 }
+                else
+                {
+                    _handRule.GenerateBomb = false;
+                }
             }
+            else
+            {
+                _handRule.GenerateBomb = false;
+            }
+        }
+        else
+        {
+            _handRule.GenerateBomb = false;
         }
 
         _handRule.StartGame();

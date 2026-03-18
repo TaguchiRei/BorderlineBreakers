@@ -52,6 +52,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _timeRule.OnGameEndAction += OnEndTurn;
         _timeRule.StartGame();
         _deckRule.CanGenerateBomb = true;
+        Debug.Log("StartGame");
 
         _boardSurfaceRule.ChangeColor(new(2, 0), ColorState.Player2);
         _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
@@ -86,7 +87,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         CardData cardData = _deckRule.GetCardInHand(id);
         ColorState color = _turnState == TurnState.Player1 ? ColorState.Player1 : ColorState.Player2;
         Debug.Log(_turnState == TurnState.Player1 ? "Player 1 turn" : "Player 2 turn");
-        
+
         _boardSurfaceRule.RegisterPlacedCard(color, cardData, positions);
         _boardSurfaceRule.CheckAndRemoveCards(_deckRule);
         _deckRule.RemoveToDeck(id);
@@ -100,9 +101,9 @@ public class TurnRule : IUpdateRule, ITurnManagement
     public void ClearBoard()
     {
         _usedBomb = true;
+        _deckRule.CanGenerateBomb = false;
         _boardSurfaceRule.ClearColor();
         _boardSurfaceRule.ReleaseAllCards(_deckRule);
-        _deckRule.CanGenerateBomb = false;
         OnEndTurn();
     }
 
@@ -171,6 +172,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         {
             ServiceLocator.Instance.Get(out _inGameUIController);
         }
+
         _inGameUIController.UpdateBorderCount(3 - _turnCount % 3);
         _inGameUIController.UpdateTurn(_turnCount, _turnLimit);
     }

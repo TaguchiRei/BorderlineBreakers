@@ -146,6 +146,9 @@ public class BombInstance : MonoBehaviour,
         OnDropped?.Invoke();
         ServiceLocator.Instance.Get(out ITurnManagement turnManagement);
         turnManagement.ClearBoard();
+        _returnTween.Kill();
+        DOTween.Kill(gameObject);
+        Destroy(gameObject);
     }
 
     /// <summary>
