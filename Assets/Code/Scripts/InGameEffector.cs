@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UsefulAttribute;
@@ -12,13 +13,13 @@ public class InGameEffector : MonoBehaviour
     private Animator _animator;
 
     [SerializeField]
-    private Text _bannerText;
+    private TMP_Text _bannerText;
 
     [SerializeField]
-    private Text _aboveText;
+    private TMP_Text _aboveText;
 
     [SerializeField]
-    private Text _belowText;
+    private TMP_Text _belowText;
 
     [SerializeField]
     private ResultTextPair[] _resultTextPair;
@@ -29,8 +30,8 @@ public class InGameEffector : MonoBehaviour
         public RuleState State;
         public string AboveText;
         public string BelowText;
-        public Font AboveFont;
-        public Font BelowFont;
+        public TMP_FontAsset AboveFont;
+        public TMP_FontAsset BelowFont;
     }
 
     [MethodExecutor("Result")]
