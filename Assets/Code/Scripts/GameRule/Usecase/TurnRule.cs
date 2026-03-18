@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 [Serializable]
 public class TurnRule : IUpdateRule, ITurnManagement
@@ -95,16 +93,14 @@ public class TurnRule : IUpdateRule, ITurnManagement
         OnEndTurn();
     }
 
-    public void RemoveDeck(int id)
-    {
-    }
-
     public void ClearBoard()
     {
         _usedBomb = true;
         _deckRule.CanGenerateBomb = false;
-        _boardSurfaceRule.ClearColor();
+        _discardedTileCount += _boardSurfaceRule.ClearColor();
         _boardSurfaceRule.ReleaseAllCards(_deckRule);
+        _boardSurfaceRule.ChangeColor(new(2, 0), ColorState.Player2);
+        _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
         OnEndTurn();
     }
 

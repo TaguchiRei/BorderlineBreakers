@@ -265,8 +265,22 @@ public class BoardSurfaceRule : IBoard
         return counter switch { 0 => ColorState.None, > 0 => ColorState.Player1, < 0 => ColorState.Player2 };
     }
 
-    public void ClearColor()
+    public int ClearColor()
     {
+        int count = 0;
+        for (int x = 0; x < _gridSize.x; x++)
+        {
+            for (int y = 0; y < _gridSize.y; y++)
+            {
+                if (_colorStates[x, y] == ColorState.Player1 || _colorStates[x, y] == ColorState.Player2)
+                {
+                    _colorStates[x, y] = ColorState.None;
+                    count++;
+                }
+            }
+        }
+
+        return count;
     }
 }
 
