@@ -19,6 +19,8 @@ public class CardHandRule : IRule
     public RuleState State { get; }
     public event Action<RuleState> OnGameEndAction;
 
+    public bool GenerateBomb = false;
+
     public void StartGame()
     {
         for (int i = CurrentDeck.Count - 1; i > 0; i--)
@@ -28,7 +30,15 @@ public class CardHandRule : IRule
             (CurrentDeck[i], CurrentDeck[j]) = (CurrentDeck[j], CurrentDeck[i]);
         }
 
-        handManager.GenerateCard(CurrentDeck, Color);
+        if (GenerateBomb)
+        {
+            handManager.GenerateCardBomb(CurrentDeck, Color);
+        }
+        else
+        {
+            handManager.GenerateCard(CurrentDeck, Color);
+        }
+
         input.EnableInput();
     }
 

@@ -32,6 +32,8 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     [SerializeField] private float returnDuration = 0.3f;
 
+    [Header("特殊効果の設定")] [SerializeField] private int _uniqueActionCount;
+
     private TurnState _currentTurn;
     private RectTransform _rectTransform;
     private Transform _originalParent;
@@ -49,6 +51,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private bool _isDragging;
     private bool _canDrop;
     private int _cardId;
+    private int _uniqueActionCounter;
 
     private GridTile[,] _previewTiles;
 
@@ -231,8 +234,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         bool canDrop = false;
         bool outside = false;
-        bool hasValidTile = false; // 破棄されない自陣マスが1マス以上あるか
-        int borderY = _iBoardInstance.BorderHeight;
+        int borderY = _iBoardInstance.BorderOriginHeight;
 
         ColorState myColor = _currentTurn == TurnState.Player1
             ? ColorState.Player1
@@ -273,10 +275,6 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                     ? boardY < borderY
                     : boardY > borderY;
 
-                // 破棄されない自陣マスが1マスでもあればOK
-                if (!isDiscard)
-                    hasValidTile = true;
-
                 _colorTiles.Add((grid, true, isDiscard));
 
                 // 破棄マスでない場合のみ隣接・重なり判定
@@ -300,7 +298,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         }
 
         // 設置可否: 隣接OK & グリッド外なし & ボーダー行に1マス以上触れている
-        _canDrop = canDrop && !outside && hasValidTile;
+        _canDrop = canDrop && !outside;
 
         foreach (var (tile, hasTile, isDiscard) in _colorTiles)
         {
@@ -337,6 +335,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 }
                 else
                 {
+                    _turnManagement.CountDiscardedTiles();
                     _tileEffect?.PlayEffect(tile.GetComponent<RectTransform>().position);
                 }
             }
@@ -345,11 +344,11 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
             // Destroy前にトゥイーンをすべて止める
             _returnTween?.Kill();
-            DOTween.Kill(gameObject);   // このGameObjectに紐づく全トゥイーンをKill
+            DOTween.Kill(gameObject); // このGameObjectに紐づく全トゥイーンをKill
 
             _turnManagement.SetCard(paintTilePositions, _cardId);
-            Destroy(gameObject);        // Destroyはここだけ・最後に
-            return;                     // ← 以降の処理（Fade等）をスキップ
+            Destroy(gameObject); // Destroyはここだけ・最後に
+            return; // ← 以降の処理（Fade等）をスキップ
         }
 
         // _canDrop == false のときのみ元に戻す
