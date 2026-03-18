@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 [Serializable]
 public class TimeRule : IUpdateRule
@@ -8,6 +9,9 @@ public class TimeRule : IUpdateRule
     public event Action<RuleState> OnGameEndAction;
 
     [SerializeField] private float _timeLimit = 20;
+    
+    [SerializeField]
+    private Image _timerBar;
 
     private float _totalTime;
     private bool _isGameEnd;
@@ -42,6 +46,7 @@ public class TimeRule : IUpdateRule
         }
 
         _totalTime += Time.deltaTime;
+        _timerBar.fillAmount = 1f - _totalTime / _timeLimit;
         if (_totalTime >= _timeLimit)
         {
             State = RuleState.TimeOver;

@@ -10,6 +10,7 @@ public class HandManager : MonoBehaviour
 
     private const int MAX_HAND_SIZE = 4;
     private readonly Transform[] _cardSlots = new Transform[MAX_HAND_SIZE];
+    private readonly CardInstance[] _cardInstances = new CardInstance[MAX_HAND_SIZE];
 
     private IDeckRule _deckRule;
 
@@ -54,6 +55,7 @@ public class HandManager : MonoBehaviour
 
             Debug.Log($"カード生成: {cards.ElementAt(i).CardName}");
             var cardInstance = Instantiate(cardInstancePrefab, _cardSlots[i]);
+            _cardInstances[i] = cardInstance;
 
             //プレイヤーの色に応じて色を変える
             var card = (i < cards.Count()) ? cards.ElementAt(i) : null;
@@ -64,9 +66,9 @@ public class HandManager : MonoBehaviour
 
     public void ClearHand()
     {
-        foreach (Transform child in transform)
+        foreach (var cardInstance in _cardInstances)
         {
-            Destroy(child.gameObject);
+            Destroy(cardInstance.gameObject);
         }
     }
 }

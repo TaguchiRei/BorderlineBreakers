@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 [Serializable]
 public class TurnRule : IUpdateRule, ITurnManagement
@@ -17,6 +19,13 @@ public class TurnRule : IUpdateRule, ITurnManagement
     [SerializeField] private Color _player1Color = Color.red;
     [SerializeField] private Color _player2Color = Color.blue;
     [SerializeField] private DeckRule _deckRule;
+    
+    [Header("UI表示")]
+    [SerializeField]
+    private TMP_Text _remainTurnText;
+    
+    [SerializeField]
+    private TMP_Text _remainBorderText;
 
     private TurnState _turnState;
     private int _turnCount;
@@ -31,6 +40,8 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _boardSurfaceRule.Player2Color = _player2Color;
         _deckRule.Player1Color = _player1Color;
         _deckRule.Player2Color = _player2Color;
+        
+        UpdateUI();
 
         ServiceLocator.Instance.Register<ITurnManagement>(this);
         ServiceLocator.Instance.Register<IDeckRule>(_deckRule);
@@ -62,7 +73,6 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _boardSurfaceRule.RegisterPlacedCard(color, cardData, positions);
         _boardSurfaceRule.CheckAndRemoveCards(_deckRule);
         _deckRule.RemoveToDeck(id);
-
         OnEndTurn();
     }
 
@@ -123,6 +133,13 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _turnState = (TurnState)(_turnCount % 2);
         _deckRule.Player1Turn = _turnState == TurnState.Player1;
         _boardSurfaceRule.TurnChange(_turnState, OnStartTurn);
+        UpdateUI();
+    }
+
+    private void UpdateUI()
+    {
+        _remainTurnText.text = $"{_turnCount}/{_turnLimit}";
+        _remainBorderText.text = (3 - _turnCount % 3).ToString();
     }
 
     private void OnStartTurn()
