@@ -24,4 +24,6 @@ MonoBehaviour:
   - Type: 4
     Clip: {fileID: 8300000, guid: dfb2adc0d4fe6994ab5f5cb3f9465ea8, type: 3}
   - Type: 5
+    Clip: {fileID: 8300000, guid: 3b8660e606c95ad4f971f326373846ad, type: 3}
+  - Type: 6
     Clip: {fileID: 8300000, guid: 7bd05c0dd00e8234dab2e2c87dfb3e4c, type: 3}
