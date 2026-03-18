@@ -17,4 +17,4 @@ MonoBehaviour:
   grid:
     width: 3
     height: 3
-    data: 010001010101010001
+    data: 010001000100010001
