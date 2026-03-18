@@ -15,7 +15,9 @@ public class BoardSurfaceRule : IBoard
     private int[,] _occupancyGrid;
     private int _nextInstanceId = 1;
 
-    public int BorderHeight => -_borderHeight + _gridSize.y / 2;
+    public int BorderOriginHeight => -_borderHeight + _gridSize.y / 2;
+
+    public int BorderOrigin => _borderHeight;
 
     public GridTile[,] GetAllTiles() => _board;
 
@@ -102,8 +104,7 @@ public class BoardSurfaceRule : IBoard
         }
     }
 
-    
-    
+
     public void CheckAndRemoveCards(IDeckRule deckRule)
     {
         List<PlacedCard> toRemove = new();
@@ -111,7 +112,7 @@ public class BoardSurfaceRule : IBoard
         foreach (var card in _placedCards)
         {
             bool shouldRemove = false;
-            
+
             bool isCovered = true;
             foreach (var pos in card.CoveredPositions)
             {
@@ -123,21 +124,29 @@ public class BoardSurfaceRule : IBoard
             }
 
             if (isCovered) shouldRemove = true;
-            
+
             if (!shouldRemove)
             {
-                int borderY = BorderHeight;
+                int borderY = BorderOriginHeight;
                 bool allOutside = true;
 
                 foreach (var pos in card.CoveredPositions)
                 {
                     if (card.Owner == ColorState.Player1)
                     {
-                        if (pos.y >= borderY) { allOutside = false; break; }
+                        if (pos.y >= borderY)
+                        {
+                            allOutside = false;
+                            break;
+                        }
                     }
                     else if (card.Owner == ColorState.Player2)
                     {
-                        if (pos.y <= borderY) { allOutside = false; break; }
+                        if (pos.y <= borderY)
+                        {
+                            allOutside = false;
+                            break;
+                        }
                     }
                 }
 
@@ -153,7 +162,7 @@ public class BoardSurfaceRule : IBoard
             RemovePlacedCard(card);
         }
     }
-    
+
     public void ReleaseAllCards(IDeckRule deckRule)
     {
         // リスト直接変更を避けるためコピーを作成
@@ -252,17 +261,21 @@ public class BoardSurfaceRule : IBoard
             if (_colorStates[i, checkHeight] == ColorState.Player1) counter++;
             else if (_colorStates[i, checkHeight] == ColorState.Player2) counter--;
         }
+
         return counter switch { 0 => ColorState.None, > 0 => ColorState.Player1, < 0 => ColorState.Player2 };
     }
 
-    public void ClearColor() { }
+    public void ClearColor()
+    {
+    }
 }
 
 public interface IBoard
 {
     Vector2Int GridSize { get; }
     ColorState[,] BoardState { get; }
-    int BorderHeight { get; }
+    int BorderOriginHeight { get; }
+    int BorderOrigin { get; }
     GridTile[,] GetAllTiles();
 }
 

@@ -234,7 +234,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         bool canDrop = false;
         bool outside = false;
-        int borderY = _iBoardInstance.BorderHeight;
+        int borderY = _iBoardInstance.BorderOriginHeight;
 
         ColorState myColor = _currentTurn == TurnState.Player1
             ? ColorState.Player1

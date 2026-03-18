@@ -13,6 +13,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
     public RuleState State { get; }
     public event Action<RuleState> OnGameEndAction;
     [SerializeField] private int _turnLimit = 15;
+    [SerializeField] private int _bombTime = 10;
 
     [SerializeField] private InputDispatcher _inputDispatcher;
     [SerializeField] private TimeRule _timeRule;
@@ -101,6 +102,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _usedBomb = true;
         _boardSurfaceRule.ClearColor();
         _boardSurfaceRule.ReleaseAllCards(_deckRule);
+        _deckRule.CanGenerateBomb = false;
         OnEndTurn();
     }
 
