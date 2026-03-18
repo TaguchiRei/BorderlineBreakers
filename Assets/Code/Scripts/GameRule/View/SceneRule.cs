@@ -5,14 +5,11 @@ using UsefulAttribute;
 
 public class SceneRule : MonoBehaviour
 {
-    [SerializeField]
-    private bool _isUp;
+    [SerializeField] private bool _isUp;
 
-    [SerializeField]
-    private InGameEffector _inGameEffector;
+    [SerializeField] private InGameEffector _inGameEffector;
 
-    [SerializeReference, SubclassSelector]
-    private IRule[] _rules;
+    [SerializeReference, SubclassSelector] private IRule[] _rules;
 
     private Action _updates;
 
@@ -66,8 +63,10 @@ public class SceneRule : MonoBehaviour
             _inGameEffector.ShowResult();
         }
     }
-    [SerializeField]
-    private RuleState _testState;
+
+#if UNITY_EDITOR
+
+    [SerializeField] private RuleState _testState;
 
     [MethodExecutor("TestResult")]
     public void TestResult()
@@ -98,4 +97,5 @@ public class SceneRule : MonoBehaviour
             }
         }
     }
+#endif
 }
