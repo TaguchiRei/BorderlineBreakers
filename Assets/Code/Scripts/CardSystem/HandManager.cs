@@ -12,6 +12,7 @@ public class HandManager : MonoBehaviour
     private const int MAX_HAND_SIZE = 4;
     private readonly Transform[] _cardSlots = new Transform[MAX_HAND_SIZE];
     private readonly CardInstance[] _cardInstances = new CardInstance[MAX_HAND_SIZE];
+    private BombInstance _bomb;
 
     private IDeckRule _deckRule;
 
@@ -53,7 +54,7 @@ public class HandManager : MonoBehaviour
         for (int i = 0; i < MAX_HAND_SIZE; i++)
         {
             if (i >= cards.Count || _cardSlots[i] == null) continue;
-            
+
             var cardInstance = Instantiate(cardInstancePrefab, _cardSlots[i]);
             _cardInstances[i] = cardInstance;
 
@@ -87,7 +88,7 @@ public class HandManager : MonoBehaviour
 
         Debug.Log("ボム生成");
 
-        Instantiate(_bombInstancePrefab, _cardSlots[MAX_HAND_SIZE - 1]);
+        _bomb = Instantiate(_bombInstancePrefab, _cardSlots[MAX_HAND_SIZE - 1]);
     }
 
     public void ClearHand()
@@ -96,6 +97,11 @@ public class HandManager : MonoBehaviour
         {
             if (cardInstance == null) continue;
             Destroy(cardInstance.gameObject);
+        }
+
+        if (_bomb != null)
+        {
+            Destroy(_bomb.gameObject);
         }
     }
 }

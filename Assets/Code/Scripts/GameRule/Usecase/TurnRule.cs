@@ -128,6 +128,8 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     private void OnEndTurn(RuleState state = default)
     {
+        _boardSurfaceRule.ChangeColor(new(2, 0), ColorState.Player2);
+        _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
         Sequence seq = DOTween.Sequence();
 
         while (DiscardedTiles >= _specialCurrentCount)
@@ -201,6 +203,8 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _deckRule.Player1Turn = _turnState == TurnState.Player1;
         _boardSurfaceRule.TurnChange(_turnState, seq, OnStartTurn);
         UpdateUI();
+        _boardSurfaceRule.ChangeColor(new(2, 0), ColorState.Player2);
+        _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
     }
 
     private void ShowSpecialSeq()

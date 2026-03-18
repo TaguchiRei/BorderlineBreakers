@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
@@ -146,9 +147,15 @@ public class BombInstance : MonoBehaviour,
         OnDropped?.Invoke();
         ServiceLocator.Instance.Get(out ITurnManagement turnManagement);
         turnManagement.ClearBoard();
-        _returnTween.Kill();
-        DOTween.Kill(gameObject);
-        Destroy(gameObject);
+        try
+        {
+            _returnTween.Kill();
+            DOTween.Kill(gameObject);
+        }
+        finally
+        {
+            Destroy(gameObject);
+        }
     }
 
     /// <summary>
