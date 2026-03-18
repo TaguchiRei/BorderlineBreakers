@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -131,6 +132,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _deckRule.EndTurn();
         _turnCount++;
 
+        Sequence seq = DOTween.Sequence();
         if (_turnCount % 3 == 0)
         {
             ColorState dominantPlayer = _boardSurfaceRule.GetMostTouchPlayer();
@@ -139,12 +141,12 @@ public class TurnRule : IUpdateRule, ITurnManagement
             if (dominantPlayer == ColorState.Player1)
             {
                 // P1優勢 → ボーダーをP2側へ
-                moved = _boardSurfaceRule.MoveBorder(true);
+                moved = _boardSurfaceRule.MoveBorder(true, ref seq);
             }
             else if (dominantPlayer == ColorState.Player2)
             {
                 // P2優勢 → ボーダーをP1側へ
-                moved = _boardSurfaceRule.MoveBorder(false);
+                moved = _boardSurfaceRule.MoveBorder(false, ref seq);
             }
 
             if (!moved && dominantPlayer != ColorState.None)
@@ -162,7 +164,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
         _turnState = (TurnState)(_turnCount % 2);
         _deckRule.Player1Turn = _turnState == TurnState.Player1;
-        _boardSurfaceRule.TurnChange(_turnState, OnStartTurn);
+        _boardSurfaceRule.TurnChange(_turnState, seq, OnStartTurn);
         UpdateUI();
     }
 
@@ -182,24 +184,6 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _timeRule.StartGame();
         _deckRule.OnNextTurn();
     }
-
-#if UNITY_EDITOR
-    private int testInt = 0;
-
-    public void TurnRuleTest()
-    {
-        testInt++;
-        _boardSurfaceRule.TurnChange((TurnState)(testInt %= 2));
-    }
-
-    public void TestMoveBorder(bool isUp)
-    {
-        if (!_boardSurfaceRule.MoveBorder(isUp))
-        {
-            OnGameEndAction?.Invoke(isUp ? RuleState.Player1Perfect : RuleState.Player2Perfect);
-        }
-    }
-#endif
 }
 
 public enum TurnState

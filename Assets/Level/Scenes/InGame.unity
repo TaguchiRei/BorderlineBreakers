@@ -331,7 +331,6 @@ MonoBehaviour:
   _inGameEffector: {fileID: 1239014786}
   _rules:
   - rid: 2576686098270388338
-  _testState: 0
   references:
     version: 2
     RefIds:
@@ -353,7 +352,7 @@ MonoBehaviour:
           _ease: 27
           _rotateDuration: 0.5
           _borderLineRect: {fileID: 792923887}
-          _borderMoveDuration: 0.2
+          _borderMoveDuration: 0.7
           _borderEase: 27
           _rotationRect: {fileID: 1441263249}
           _rotationPanel: {fileID: 1649655582}

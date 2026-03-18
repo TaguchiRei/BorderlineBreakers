@@ -63,39 +63,4 @@ public class SceneRule : MonoBehaviour
             _inGameEffector.ShowResult();
         }
     }
-
-#if UNITY_EDITOR
-
-    [SerializeField] private RuleState _testState;
-
-    [MethodExecutor("TestResult")]
-    public void TestResult()
-    {
-        OnGameEnd(_testState);
-    }
-
-    [MethodExecutor("TestRotate")]
-    public void Hoge()
-    {
-        foreach (var rule in _rules)
-        {
-            if (rule is TurnRule turnRule)
-            {
-                turnRule.TurnRuleTest();
-            }
-        }
-    }
-
-    [MethodExecutor("TestMoveBorder")]
-    public void TestMoveBorder()
-    {
-        foreach (var rule in _rules)
-        {
-            if (rule is TurnRule turnRule)
-            {
-                turnRule.TestMoveBorder(_isUp);
-            }
-        }
-    }
-#endif
 }

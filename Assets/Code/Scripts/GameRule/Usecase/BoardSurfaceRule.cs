@@ -188,7 +188,7 @@ public class BoardSurfaceRule : IBoard
         }
     }
 
-    public bool MoveBorder(bool isUp)
+    public bool MoveBorder(bool isUp, ref Sequence sequence)
     {
         if (isUp)
         {
@@ -207,12 +207,12 @@ public class BoardSurfaceRule : IBoard
 
         float targetY = _borderBasePosition.y + (_borderMoveLength * _borderHeight);
         Vector2 targetPos = new Vector2(_borderLineRect.anchoredPosition.x, targetY);
-        _borderLineRect.DOAnchorPos(targetPos, _borderMoveDuration).SetEase(_borderEase);
+        sequence.Append(_borderLineRect.DOAnchorPos(targetPos, _borderMoveDuration).SetEase(_borderEase));
 
         return true;
     }
 
-    public void TurnChange(TurnState state, Action onComplete = null)
+    public void TurnChange(TurnState state, Sequence seq, Action onComplete = null)
     {
         if (_currentSequence != null && _currentSequence.IsActive())
             _currentSequence.Complete();
@@ -222,8 +222,8 @@ public class BoardSurfaceRule : IBoard
         float delta = (targetBase - currentZ + 360f) % 360f;
         var targetZ = currentZ + delta;
 
-        _currentSequence = DOTween.Sequence();
-        _currentSequence.Join(
+        _currentSequence = seq;
+        _currentSequence.Append(
             _rotationRect.DOLocalRotate(new Vector3(0, 0, targetZ), _rotateDuration, RotateMode.FastBeyond360)
         ).SetEase(_ease);
         _currentSequence.Join(
