@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a57aa98e9f6187b4e9f3edcd9e60164f, type: 3}
-  m_Name: DeckDatabase
+  m_Name: NormalDeckDatabase
   m_EditorClassIdentifier: Assembly-CSharp::DeckTemplateDatabase
   cards:
   - {fileID: 11400000, guid: 51d33a90faa361a43808b7a19e4acdb5, type: 2}
@@ -27,3 +27,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 084903a72380e5441bda5a3fe1065bf1, type: 2}
   - {fileID: 11400000, guid: dee7e1bd63e0d924a9564d11f6defc8b, type: 2}
   - {fileID: 11400000, guid: c6b53fe005fbb824d8e57352faadccd1, type: 2}
+  - {fileID: 11400000, guid: ad180fe7a3957404d8d65ff59c19d988, type: 2}
+  - {fileID: 11400000, guid: a26b8ae413b66354286a2831f936beac, type: 2}
