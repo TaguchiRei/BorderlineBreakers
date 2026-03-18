@@ -30,8 +30,11 @@ public class TurnRule : IUpdateRule, ITurnManagement
     private int _turnCount;
     private int _discardedTileCount;
 
+    private bool _usedBomb;
+
     public void StartGame()
     {
+        _usedBomb = false;
         _turnCount = 0;
         _turnState = TurnState.Player1;
         _deckRule.Player1Turn = _turnState == TurnState.Player1;
@@ -95,7 +98,10 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     public void ClearBoard()
     {
+        _usedBomb = true;
         _boardSurfaceRule.ClearColor();
+        _boardSurfaceRule.ReleaseAllCards(_deckRule);
+        OnEndTurn();
     }
 
     private void OnEndTurn(RuleState state = default)
@@ -197,7 +203,7 @@ public enum TurnState
 public interface ITurnManagement
 {
     public int DiscardedTiles { get; }
-    
+
     void SetCard(List<Vector2Int> positions, int id);
     void ClearBoard();
     void CountDiscardedTiles();

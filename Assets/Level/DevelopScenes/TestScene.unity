@@ -550,6 +550,10 @@ PrefabInstance:
       propertyPath: m_sharedMaterial
       value: 
       objectReference: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+    - target: {fileID: 3582426458490162097, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3686236881262819963, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
       propertyPath: m_fontAsset
       value: 
