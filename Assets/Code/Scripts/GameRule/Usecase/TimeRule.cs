@@ -50,9 +50,9 @@ public class TimeRule : IUpdateRule
         }
 
         _totalTime += Time.deltaTime;
-        _inGameUIController?.UpdateTimeLimitBar(1f - _totalTime / _timeLimit);
         if (_difficulty == TitleManager.Difficulty.Normal)
         {
+            _inGameUIController?.UpdateTimeLimitBar(1f - _totalTime / _timeLimit);
             if (_totalTime >= _timeLimit)
             {
                 State = RuleState.TimeOver;
@@ -62,6 +62,7 @@ public class TimeRule : IUpdateRule
         }
         else
         {
+            _inGameUIController?.UpdateTimeLimitBar(1f - _totalTime / _timeLimitHerd);
             if (_totalTime >= _timeLimitHerd)
             {
                 State = RuleState.TimeOver;
