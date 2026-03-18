@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UsefulTools.AutoGenerate;
 
 [RequireComponent(typeof(CanvasGroup))]
 public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler,
@@ -329,6 +330,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         if (_canDrop)
         {
+            SoundManager.Instance.PlaySE(SEType.PlaceBlock);
             List<Vector2Int> paintTilePositions = new();
             foreach (var (tile, isDiscard) in _lastPreviewTiles)
             {

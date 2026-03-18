@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UsefulTools.AutoGenerate;
 
 public class HandManager : MonoBehaviour
 {
@@ -46,6 +47,7 @@ public class HandManager : MonoBehaviour
 
     public void GenerateCard(List<CardData> cards, Color color)
     {
+        SoundManager.Instance.PlaySE(SEType.OpenCard);
         if (_cardSlots[0] == null)
         {
             GenerateCardSlots();
