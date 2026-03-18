@@ -28,15 +28,17 @@ public class BoardSurfaceRule : IBoard
 
     public int NextBorderMoveBonus = 1;
 
-    [Header("GridSetting & RotationSettings")]
-    [SerializeField] private Vector2Int _gridSize;
+    [Header("GridSetting & RotationSettings")] [SerializeField]
+    private Vector2Int _gridSize;
+
     [SerializeField] private GameObject _tilePrefab;
     [SerializeField] private GridLayoutGroup _gridPanel;
     [SerializeField] private Ease _ease = Ease.OutBack;
     [SerializeField] private float _rotateDuration = 0.5f;
 
-    [Header("BorderLineSetting")]
-    [SerializeField] private RectTransform _borderLineRect;
+    [Header("BorderLineSetting")] [SerializeField]
+    private RectTransform _borderLineRect;
+
     [SerializeField] private float _borderMoveDuration;
     [SerializeField] private Ease _borderEase = Ease.OutBack;
     [SerializeField] private RectTransform _rotationRect;
@@ -134,12 +136,20 @@ public class BoardSurfaceRule : IBoard
                     if (card.Owner == ColorState.Player1)
                     {
                         bool inTerritory = _isFlipped ? pos.y <= borderY : pos.y >= borderY;
-                        if (inTerritory) { allOutside = false; break; }
+                        if (inTerritory)
+                        {
+                            allOutside = false;
+                            break;
+                        }
                     }
                     else if (card.Owner == ColorState.Player2)
                     {
                         bool inTerritory = _isFlipped ? pos.y >= borderY : pos.y <= borderY;
-                        if (inTerritory) { allOutside = false; break; }
+                        if (inTerritory)
+                        {
+                            allOutside = false;
+                            break;
+                        }
                     }
                 }
 
@@ -254,8 +264,12 @@ public class BoardSurfaceRule : IBoard
             else if (_colorStates[i, checkHeight] == ColorState.Player2) counter--;
         }
 
-        counter += p1 / 2;
-        counter -= p2 / 2;
+        //お互いに触れていない場合は計算に含めない
+        if (counter != 0)
+        {
+            counter += p1 / 2;
+            counter -= p2 / 2;
+        }
 
         return counter switch { 0 => ColorState.None, > 0 => ColorState.Player1, < 0 => ColorState.Player2 };
     }
@@ -298,14 +312,16 @@ public class BoardSurfaceRule : IBoard
         if (searchUp)
         {
             for (int y = borderY; y < _gridSize.y; y++)
-                for (int x = 0; x < _gridSize.x; x++)
-                    if (_colorStates[x, y] == owner) return y;
+            for (int x = 0; x < _gridSize.x; x++)
+                if (_colorStates[x, y] == owner)
+                    return y;
         }
         else
         {
             for (int y = borderY; y >= 0; y--)
-                for (int x = 0; x < _gridSize.x; x++)
-                    if (_colorStates[x, y] == owner) return y;
+            for (int x = 0; x < _gridSize.x; x++)
+                if (_colorStates[x, y] == owner)
+                    return y;
         }
 
         return -1;
@@ -335,9 +351,9 @@ public class BoardSurfaceRule : IBoard
         int frontY = GetFrontLineY(self);
         if (frontY < 0) return;
 
-        int half   = _gridSize.x / 2;
+        int half = _gridSize.x / 2;
         int startX = clearRight ? half : 0;
-        int endX   = clearRight ? _gridSize.x : half;
+        int endX = clearRight ? _gridSize.x : half;
 
         for (int x = startX; x < endX; x++)
         {
