@@ -102,6 +102,8 @@ public class BoardSurfaceRule : IBoard
         }
     }
 
+    
+    
     public void CheckAndRemoveCards(IDeckRule deckRule)
     {
         List<PlacedCard> toRemove = new();
@@ -146,6 +148,18 @@ public class BoardSurfaceRule : IBoard
         }
 
         foreach (var card in toRemove)
+        {
+            deckRule.ReturnToDeck(card.CardData, card.Owner);
+            RemovePlacedCard(card);
+        }
+    }
+    
+    public void ReleaseAllCards(IDeckRule deckRule)
+    {
+        // リスト直接変更を避けるためコピーを作成
+        var allCards = new List<PlacedCard>(_placedCards);
+
+        foreach (var card in allCards)
         {
             deckRule.ReturnToDeck(card.CardData, card.Owner);
             RemovePlacedCard(card);
