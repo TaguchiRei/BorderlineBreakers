@@ -53,16 +53,18 @@ public class DeckRule : IDeckRule
         _handRule.CurrentDeck = Player1Turn ? _player1Deck : _player2Deck;
         _handRule.Color = Player1Turn ? Player1Color : Player2Color;
 
-        if (!CanGenerateBomb) return;
-        //不利側のターン且つ
-        if (Player1Turn && _board.BorderOrigin < 0 || 
-            !Player1Turn && _board.BorderOrigin > 0)
+        if (CanGenerateBomb)
         {
-            if (_handRule.GenerateBomb || 
-                Random.Range(0, 100) > _bombGeneratePercent ||
-                TurnCount >= _absoluteGenerateTiming)
+            //不利側のターン且つ
+            if (Player1Turn && _board.BorderOrigin < 0 ||
+                !Player1Turn && _board.BorderOrigin > 0)
             {
-                _handRule.GenerateBomb = true;
+                if (_handRule.GenerateBomb ||
+                    Random.Range(0, 100) > _bombGeneratePercent ||
+                    TurnCount >= _absoluteGenerateTiming)
+                {
+                    _handRule.GenerateBomb = true;
+                }
             }
         }
 
