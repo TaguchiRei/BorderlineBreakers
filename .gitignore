@@ -79,8 +79,11 @@ InitTestScene*.unity*
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+<<<<<<< HEAD
 Assets/Art/Materials/
 Assets/Art/Models/
 Assets/Art/Textures/
+=======
+>>>>>>> feature/ingame/timer
 Assets/Audio/
 Assets/Plugins/
