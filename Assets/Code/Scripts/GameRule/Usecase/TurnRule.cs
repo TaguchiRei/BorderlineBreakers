@@ -91,7 +91,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _deckRule.EndTurn();
         _turnCount++;
 
-        if (_turnCount % 2 == 0)
+        if (_turnCount % 3 == 0)
         {
             ColorState dominantPlayer = _boardSurfaceRule.GetMostTouchPlayer();
 

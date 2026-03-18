@@ -80,11 +80,12 @@ InitTestScene*.unity*
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
 <<<<<<< HEAD
+=======
+>>>>>>> feature/ingame/timer
+Assets/Art/Fonts/
 Assets/Art/Materials/
 Assets/Art/Models/
 Assets/Art/Textures/
-=======
->>>>>>> feature/ingame/timer
 Assets/Audio/
 Assets/Plugins/
 Assets/Art/Fonts/
