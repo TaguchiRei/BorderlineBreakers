@@ -243,7 +243,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         {
             // 次のボーダーライン進行数が２になる
             _boardSurfaceRule.NextBorderMoveBonus = 2;
-            text = $"次の境界線の進行は致命的だ！";
+            text = $"次の境界線の進行は危険だ！";
             color = Color.red;
         }
         else if (a == 2)
@@ -259,7 +259,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         {
             // 次のターンのプレイヤーの手札枚数を半減
             _deckRule.NextTurnHalfHand = true;
-            text = $"相手は視野狭窄に陥った！";
+            text = $"相手は転んで手札を落とした!";
             color = Color.green;
         }
         else
