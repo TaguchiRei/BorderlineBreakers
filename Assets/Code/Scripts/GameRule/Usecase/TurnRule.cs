@@ -183,6 +183,12 @@ public class TurnRule : IUpdateRule, ITurnManagement
                     if (!_boardSurfaceRule.MoveBorder(true, ref seq)) break;
                     moved = true;
                 }
+
+                if (_boardSurfaceRule.NextBorderMoveBonus == -1)
+                {
+                    if (_boardSurfaceRule.MoveBorder(false, ref seq))
+                        moved = true;
+                }
             }
             else if (dominantPlayer == ColorState.Player2)
             {
@@ -190,6 +196,12 @@ public class TurnRule : IUpdateRule, ITurnManagement
                 {
                     if (!_boardSurfaceRule.MoveBorder(false, ref seq)) break;
                     moved = true;
+                }
+
+                if (_boardSurfaceRule.NextBorderMoveBonus == -1)
+                {
+                    if (_boardSurfaceRule.MoveBorder(true, ref seq))
+                        moved = true;
                 }
             }
 
