@@ -337,8 +337,8 @@ MonoBehaviour:
     - rid: 2576686098270388338
       type: {class: TurnRule, ns: , asm: Assembly-CSharp}
       data:
-        _turnLimit: 1000
-        _bombTime: 1000
+        _turnLimit: 12
+        _bombTime: 5
         _specialCount: 10
         _inputDispatcher: {fileID: 867155535}
         _timeRule:

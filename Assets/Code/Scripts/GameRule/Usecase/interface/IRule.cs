@@ -13,7 +13,7 @@ public interface IRule
 
     event Action<RuleState> OnGameEndAction;
 
-    public void StartGame();
+    public void StartGame(TitleManager.Difficulty difficulty);
 
     /// <summary> ゲームをポーズするときに使用 </summary>
     public void Pause();

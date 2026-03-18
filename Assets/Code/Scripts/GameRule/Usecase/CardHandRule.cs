@@ -24,7 +24,7 @@ public class CardHandRule : IRule
 
     public bool GenerateBomb = false;
 
-    public void StartGame()
+    public void StartGame(TitleManager.Difficulty difficulty)
     {
         // シャッフル
         for (int i = CurrentDeck.Count - 1; i > 0; i--)
@@ -32,9 +32,9 @@ public class CardHandRule : IRule
             int j = Random.Range(0, i + 1);
             (CurrentDeck[i], CurrentDeck[j]) = (CurrentDeck[j], CurrentDeck[i]);
         }
-        
+
         List<CardData> handDeck = HalfHand
-            ? CurrentDeck.GetRange(0,2)
+            ? CurrentDeck.GetRange(0, 2)
             : CurrentDeck;
         HalfHand = false;
 

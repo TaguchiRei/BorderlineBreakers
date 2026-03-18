@@ -12,9 +12,10 @@ public class TurnRule : IUpdateRule, ITurnManagement
     public TurnState CurrentTurn => _turnState;
     public RuleState State { get; }
     public event Action<RuleState> OnGameEndAction;
-    [SerializeField] private int _turnLimit = 15;
-    [SerializeField] private int _bombTime = 10;
-    [SerializeField] private int _specialCount = 20;
+    [Header("Normalモード")] [SerializeField] private int _turnLimit = 15;
+    [SerializeField] private int _specialCount = 15;
+    [Header("Herdモード")] [SerializeField] private int _turnLimitHerd = 30;
+    [SerializeField] private int _specialCountHerd = 10;
 
     [SerializeField] private InputDispatcher _inputDispatcher;
     [SerializeField] private TimeRule _timeRule;
@@ -33,10 +34,15 @@ public class TurnRule : IUpdateRule, ITurnManagement
     private int _player1NearDiscarded;
     private int _player2NearDiscarded;
 
-    private IUIController _inGameUIController;
+    private int _inGameTurnLimit;
+    private int _inGameSpecialCount;
 
-    public void StartGame()
+    private IUIController _inGameUIController;
+    private TitleManager.Difficulty _difficulty;
+
+    public void StartGame(TitleManager.Difficulty difficulty)
     {
+        _difficulty = difficulty;
         _turnCount = 0;
         _turnState = TurnState.Player1;
         _deckRule.Player1Turn = _turnState == TurnState.Player1;
@@ -45,16 +51,17 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _boardSurfaceRule.Player2Color = _player2Color;
         _deckRule.Player1Color = _player1Color;
         _deckRule.Player2Color = _player2Color;
-
+        _inGameTurnLimit = difficulty == TitleManager.Difficulty.Normal ? _turnLimit : _turnLimitHerd;
+        _inGameSpecialCount = difficulty == TitleManager.Difficulty.Normal ? _specialCount : _inGameSpecialCount;
         UpdateUI();
 
         ServiceLocator.Instance.Register<ITurnManagement>(this);
         ServiceLocator.Instance.Register<IDeckRule>(_deckRule);
 
         _boardSurfaceRule.Start();
-        _deckRule.StartGame();
+        _deckRule.StartGame(difficulty);
         _timeRule.OnGameEndAction += OnEndTurn;
-        _timeRule.StartGame();
+        _timeRule.StartGame(difficulty);
         _deckRule.CanGenerateBomb = true;
         Debug.Log("StartGame");
 
@@ -75,7 +82,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
             _player2NearDiscarded++;
         }
 
-        _inGameUIController.UpdateRemainTileCount(Mathf.Max(_specialCount - DiscardedTiles, 0));
+        _inGameUIController.UpdateRemainTileCount(Mathf.Max(_inGameSpecialCount - DiscardedTiles, 0));
         _inGameUIController.UpdateColorBar((float)_player1DiscardedCount /
                                            (_player1DiscardedCount + _player2DiscardedCount));
     }
@@ -137,15 +144,15 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
         Sequence seq = DOTween.Sequence();
 
-        if (DiscardedTiles >= _specialCount)
+        if (DiscardedTiles >= _inGameSpecialCount)
         {
             seq.AppendCallback(ShowSpecialSeq);
-            seq.AppendInterval(2.8f);
+            seq.AppendInterval(2.5f);
             _player1DiscardedCount = 0;
             _player2DiscardedCount = 0;
         }
 
-        if (_turnCount >= _turnLimit)
+        if (_turnCount >= _inGameTurnLimit)
         {
             var result = _boardSurfaceRule.Result;
             switch (result)
@@ -252,7 +259,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
             ColorState self = _turnState == TurnState.Player1 ? ColorState.Player1 : ColorState.Player2;
             bool clearRight = Random.Range(0, 2) == 0;
             _boardSurfaceRule.ClearHalfFrontLine(self, clearRight);
-            text = $"{self.ToString()}の最前列マスが半分消えた！";
+            text = $"{self.ToString()}の最前列マスが消えた！";
             color = Color.red;
         }
         else if (a == 3)
@@ -290,12 +297,12 @@ public class TurnRule : IUpdateRule, ITurnManagement
         }
 
         _inGameUIController.UpdateBorderCount(3 - _turnCount % 3);
-        _inGameUIController.UpdateTurn(_turnCount, _turnLimit);
+        _inGameUIController.UpdateTurn(_turnCount, _inGameTurnLimit);
     }
 
     private void OnStartTurn()
     {
-        _timeRule.StartGame();
+        _timeRule.StartGame(_difficulty);
         _deckRule.OnNextTurn();
     }
 }
