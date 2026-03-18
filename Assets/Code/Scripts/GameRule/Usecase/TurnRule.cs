@@ -23,13 +23,10 @@ public class TurnRule : IUpdateRule, ITurnManagement
     [SerializeField] private Color _player2Color = Color.blue;
     [SerializeField] private DeckRule _deckRule;
 
-    [Header("UI表示")] [SerializeField] private TMP_Text _remainTurnText;
-
-    [SerializeField] private TMP_Text _remainBorderText;
-
     private TurnState _turnState;
     private int _turnCount;
     private int _discardedTileCount;
+    private IUIController _inGameUIController;
 
     private bool _usedBomb;
 
@@ -168,8 +165,12 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     private void UpdateUI()
     {
-        _remainTurnText.text = $"{_turnCount}/{_turnLimit}";
-        _remainBorderText.text = (3 - _turnCount % 3).ToString();
+        if (_inGameUIController == null)
+        {
+            ServiceLocator.Instance.Get(out _inGameUIController);
+        }
+        _inGameUIController.UpdateBorderCount(3 - _turnCount % 3);
+        _inGameUIController.UpdateTurn(_turnCount, _turnLimit);
     }
 
     private void OnStartTurn()
