@@ -1959,14 +1959,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: GameSceneManager
       objectReference: {fileID: 0}
-    - target: {fileID: 5241574208640111845, guid: 86af6b02f2f1c4f4bb07870fdd3add86, type: 3}
-      propertyPath: fadeOutEase
-      value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 5241574208640111845, guid: 86af6b02f2f1c4f4bb07870fdd3add86, type: 3}
-      propertyPath: fadeDuration
-      value: 0.75
-      objectReference: {fileID: 0}
     - target: {fileID: 8446487399867094766, guid: 86af6b02f2f1c4f4bb07870fdd3add86, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -2022,11 +2014,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1043171693249947594, guid: eb5efcd25a88340428cae05382ed37ca, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 937.71545
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1043171693249947594, guid: eb5efcd25a88340428cae05382ed37ca, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 465.59573
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1043171693249947594, guid: eb5efcd25a88340428cae05382ed37ca, type: 3}
       propertyPath: m_LocalPosition.z

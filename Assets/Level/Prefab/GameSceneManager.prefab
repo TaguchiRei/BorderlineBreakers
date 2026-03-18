@@ -300,6 +300,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameSceneManager
   upperPanel: {fileID: 4366837677837346859}
   lowerPanel: {fileID: 4538863789173612802}
-  fadeDuration: 0.5
+  fadeDuration: 0.75
   fadeInEase: 6
-  fadeOutEase: 15
+  fadeOutEase: 6
