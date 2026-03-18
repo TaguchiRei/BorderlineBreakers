@@ -332,7 +332,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 if (!isDiscard)
                 {
                     paintTilePositions.Add(tile.GridPosition);
-                    S
+                    
                 }
             }
             _turnManagement.SetCard(paintTilePositions, _cardId);
