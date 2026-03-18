@@ -4,7 +4,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ac8af4d2-dd93-4376-b700-f9da7f950995" name="変更" comment="" />
+    <list default="true" id="ac8af4d2-dd93-4376-b700-f9da7f950995" name="変更" comment="">
+      <change afterPath="$PROJECT_DIR$/Assets/Code/Scripts/GridSystem/TileEffect.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Assets/Code/Scripts/GridSystem/TileEffect.cs.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.gogo-no-goucha/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.gogo-no-goucha/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Code/Scripts/CardSystem/CardInstance.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Code/Scripts/CardSystem/CardInstance.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Code/Scripts/GlobalService/ServiceLocator.cs.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Code/Scripts/GlobalService/ServiceLocator.cs.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Level/DevelopScenes/TestScene.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Level/DevelopScenes/TestScene.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Level/Prefab/Tile.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Level/Prefab/Tile.prefab" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
