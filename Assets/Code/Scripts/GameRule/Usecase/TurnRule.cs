@@ -52,7 +52,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _deckRule.Player1Color = _player1Color;
         _deckRule.Player2Color = _player2Color;
         _inGameTurnLimit = difficulty == TitleManager.Difficulty.Normal ? _turnLimit : _turnLimitHerd;
-        _inGameSpecialCount = difficulty == TitleManager.Difficulty.Normal ? _specialCount : _inGameSpecialCount;
+        _inGameSpecialCount = difficulty == TitleManager.Difficulty.Normal ? _specialCount : _specialCountHerd;
         UpdateUI();
 
         ServiceLocator.Instance.Register<ITurnManagement>(this);
@@ -191,7 +191,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
                     moved = true;
                 }
 
-                if (_boardSurfaceRule.NextBorderMoveBonus == -1)
+                if (_boardSurfaceRule.NextBorderMoveBonus < 0)
                 {
                     if (_boardSurfaceRule.MoveBorder(false, ref seq))
                         moved = true;
@@ -205,7 +205,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
                     moved = true;
                 }
 
-                if (_boardSurfaceRule.NextBorderMoveBonus == -1)
+                if (_boardSurfaceRule.NextBorderMoveBonus < 0)
                 {
                     if (_boardSurfaceRule.MoveBorder(true, ref seq))
                         moved = true;
@@ -238,53 +238,45 @@ public class TurnRule : IUpdateRule, ITurnManagement
         int a = Random.Range(0, 5);
         string text;
         Color color;
+
         if (a == 0)
         {
-            // 相手の最前列のマスを敵味方問わず全消去(Noneにする)
+            // 相手の最前列1行を全消去
             ColorState opponent = _turnState == TurnState.Player1 ? ColorState.Player2 : ColorState.Player1;
-            _boardSurfaceRule.ClearFrontLine(opponent);
-            text = $"{opponent.ToString()}側の最前列マスが消えた！";
+            _boardSurfaceRule.ClearFrontLines(opponent, 1);
+            text = "相手の最前列マスが消えた！";
             color = Color.yellow;
         }
         else if (a == 1)
         {
             // 次のボーダーライン進行数が２になる
             _boardSurfaceRule.NextBorderMoveBonus = 2;
-            text = $"次の境界線の進行は危険だ！";
+            text = "次の境界線は危険だ！";
             color = Color.red;
         }
         else if (a == 2)
         {
-            // 自身の最前列のマスを半分消去(右半分か左半分かもランダム)
+            // 自身の最前列1行を半分消去（左右ランダム）
             ColorState self = _turnState == TurnState.Player1 ? ColorState.Player1 : ColorState.Player2;
             bool clearRight = Random.Range(0, 2) == 0;
-            _boardSurfaceRule.ClearHalfFrontLine(self, clearRight);
-            text = $"{self.ToString()}の最前列マスが消えた！";
+            _boardSurfaceRule.ClearFrontLines(self, 1, halfClear: true, clearRight: clearRight);
+            text = "自分の最前列マスが消えた！";
             color = Color.red;
         }
         else if (a == 3)
         {
             // 次のターンのプレイヤーの手札枚数を半減
             _deckRule.NextTurnHalfHand = true;
-            text = $"相手は転んで手札を落とした!";
+            text = "相手はうっかり手札を落とした!";
             color = Color.green;
         }
         else
         {
-            // 次のボーダーライン進行数が２になる
+            // 次のボーダーライン進行数が-1になる（ペナルティ）
             _boardSurfaceRule.NextBorderMoveBonus = -1;
-            text = $"一歩進んで二歩下がる";
+            text = "一歩進んで二歩下がる";
             color = Color.red;
         }
-        /*
-        else
-        {
-            // 盤面が中心を境に反転する
-            _boardSurfaceRule.FlipBoardVertical();
-            text = $"これぞ逆転の一手！";
-            color = Color.crimson;
-        }
-        */
 
         _inGameEffector.ShowAnyTextAnimation(text, color);
     }

@@ -328,18 +328,63 @@ public class BoardSurfaceRule : IBoard
     }
 
     /// <summary>
-    /// a == 0: 相手の最前列を色・occupancy問わず全てNoneにする
+    /// 指定プレイヤーの最前列からN行をNoneにする。
+    /// lineCount > 0 : 最前列からボーダー方向（相手側）へN行
+    /// lineCount < 0 : 最前列から自陣奥方向へN行
+    /// 両陣地の一番奥の行は消去不可。
     /// </summary>
-    public void ClearFrontLine(ColorState opponent)
+    /// <param name="owner">対象プレイヤー</param>
+    /// <param name="lineCount">消去行数。正=相手方向、負=自陣奥方向</param>
+    /// <param name="halfClear">trueのとき半分のみ消去</param>
+    /// <param name="clearRight">halfClear=trueのとき、trueなら右半分・falseなら左半分</param>
+    public void ClearFrontLines(ColorState owner, int lineCount, bool halfClear = false, bool clearRight = false)
     {
-        int frontY = GetFrontLineY(opponent);
+        if (lineCount == 0) return;
+
+        // 通常時: Player1は上(y大)が自陣、Player2は下(y小)が自陣
+        // IsFlipped時: 逆
+        bool selfIsUp = (owner == ColorState.Player1) != _isFlipped;
+
+        // 自陣の一番奥（消去不可）
+        int selfBackLimit  = selfIsUp ? _gridSize.y - 1 : 0;
+        // 相手陣の一番奥（消去不可）
+        int enemyBackLimit = selfIsUp ? 0 : _gridSize.y - 1;
+
+        // 最前列（ボーダーに最も近い行）
+        int frontY = GetFrontLineY(owner);
         if (frontY < 0) return;
 
-        for (int x = 0; x < _gridSize.x; x++)
+        // 進行方向の決定
+        // lineCount > 0 → ボーダー方向（相手側）へ進む
+        // lineCount < 0 → 自陣奥方向へ進む
+        int towardEnemy = selfIsUp ? -1 : 1;  // ボーダー方向
+        int towardSelf  = selfIsUp ?  1 : -1; // 自陣奥方向
+        int stepDir = lineCount > 0 ? towardEnemy : towardSelf;
+
+        // 消去不可の限界行
+        int backLimit = lineCount > 0 ? enemyBackLimit : selfBackLimit;
+
+        // X範囲
+        int startX = (halfClear && clearRight)  ? _gridSize.x / 2 : 0;
+        int endX   = (halfClear && !clearRight) ? _gridSize.x / 2 : _gridSize.x;
+
+        int steps = Mathf.Abs(lineCount);
+        int y = frontY;
+
+        for (int i = 0; i < steps; i++)
         {
-            if (_colorStates[x, frontY] == ColorState.None) continue;
-            _occupancyGrid[x, frontY] = 0;
-            ChangeColor(new Vector2Int(x, frontY), ColorState.None);
+            // 範囲外・消去不可行チェック
+            if (y < 0 || y >= _gridSize.y) break;
+            if (y == backLimit) break;
+
+            for (int x = startX; x < endX; x++)
+            {
+                if (_colorStates[x, y] == ColorState.None) continue;
+                _occupancyGrid[x, y] = 0;
+                ChangeColor(new Vector2Int(x, y), ColorState.None);
+            }
+
+            y += stepDir;
         }
     }
 
