@@ -17,7 +17,16 @@ public class InGameUIController : MonoBehaviour, IUIController
     [SerializeField]
     private Image timeLimitBar;
 
-    private void Start()
+    [SerializeField]
+    private TMP_Text remainTileCountText;
+
+    [SerializeField]
+    private Image redBar;
+
+    [SerializeField]
+    private Image blueBar;
+
+    private void Awake()
     {
         ServiceLocator.Instance.Register<IUIController>(this);
     }
@@ -37,6 +46,17 @@ public class InGameUIController : MonoBehaviour, IUIController
     {
         timeLimitBar.fillAmount = fillAmount;
     }
+
+    public void UpdateRemainTileCount(int count)
+    {
+        remainTileCountText.text = count.ToString();
+    }
+
+    public void UpdateColorBar(float value)
+    {
+        redBar.fillAmount = value;
+        blueBar.fillAmount = 1f - value;
+    }
 }
 
 public interface IUIController
@@ -44,4 +64,6 @@ public interface IUIController
     void UpdateTurn(int elapsedTurn, int maxTurn);
     void UpdateBorderCount(int count);
     void UpdateTimeLimitBar(float fillAmount);
+    void UpdateRemainTileCount(int count);
+    void UpdateColorBar(float value);
 }

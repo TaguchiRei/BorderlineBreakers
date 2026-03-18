@@ -8,11 +8,10 @@ public class TimeRule : IUpdateRule
     public RuleState State { get; private set; }
     public event Action<RuleState> OnGameEndAction;
 
-    [SerializeField] private float _timeLimit = 20;
-    
     [SerializeField]
-    private Image _timerBar;
+    private float _timeLimit = 20;
 
+    private IUIController _inGameUIController;
     private float _totalTime;
     private bool _isGameEnd;
     private bool _isPause;
@@ -21,6 +20,8 @@ public class TimeRule : IUpdateRule
     {
         _totalTime = 0;
         _isGameEnd = false;
+
+        ServiceLocator.Instance.Get(out _inGameUIController);
     }
 
     public void Pause()
@@ -46,7 +47,7 @@ public class TimeRule : IUpdateRule
         }
 
         _totalTime += Time.deltaTime;
-        _timerBar.fillAmount = 1f - _totalTime / _timeLimit;
+        _inGameUIController?.UpdateTimeLimitBar(1f - _totalTime / _timeLimit);
         if (_totalTime >= _timeLimit)
         {
             State = RuleState.TimeOver;
