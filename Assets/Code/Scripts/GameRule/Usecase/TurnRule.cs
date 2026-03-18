@@ -2,17 +2,19 @@ using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 [Serializable]
 public class TurnRule : IUpdateRule, ITurnManagement
 {
-    public int DiscardedTiles => _discardedTileCount;
+    public int DiscardedTiles => _player1DiscardedCount + _player2DiscardedCount;
 
     public TurnState CurrentTurn => _turnState;
     public RuleState State { get; }
     public event Action<RuleState> OnGameEndAction;
     [SerializeField] private int _turnLimit = 15;
     [SerializeField] private int _bombTime = 10;
+    [SerializeField] private int _specialCount = 20;
 
     [SerializeField] private InputDispatcher _inputDispatcher;
     [SerializeField] private TimeRule _timeRule;
@@ -24,13 +26,17 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     private TurnState _turnState;
     private int _turnCount;
-    private int _discardedTileCount;
+    private int _player1DiscardedCount;
+    private int _player2DiscardedCount;
     private IUIController _inGameUIController;
 
     private bool _usedBomb;
 
+    private int _specialCurrentCount;
+
     public void StartGame()
     {
+        _specialCurrentCount = _specialCount;
         _usedBomb = false;
         _turnCount = 0;
         _turnState = TurnState.Player1;
@@ -59,7 +65,14 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     public void CountDiscardedTiles()
     {
-        _discardedTileCount += 1;
+        if (_turnState == TurnState.Player1)
+        {
+            _player1DiscardedCount++;
+        }
+        else
+        {
+            _player2DiscardedCount++;
+        }
     }
 
     public void Pause()
@@ -79,6 +92,40 @@ public class TurnRule : IUpdateRule, ITurnManagement
     public void Update()
     {
         _timeRule.Update();
+
+        if (DiscardedTiles >= _specialCurrentCount)
+        {
+            _specialCurrentCount += _specialCount;
+            int a = Random.Range(0, 5);
+            if (a == 0)
+            {
+                // 相手の最前列のマスを敵味方問わず全消去(Noneにする)
+                ColorState opponent = _turnState == TurnState.Player1 ? ColorState.Player2 : ColorState.Player1;
+                _boardSurfaceRule.ClearFrontLine(opponent);
+            }
+            else if (a == 1)
+            {
+                // 次のボーダーライン進行数が２になる
+                _boardSurfaceRule.NextBorderMoveBonus = 2;
+            }
+            else if (a == 2)
+            {
+                // 自身の最前列のマスを半分消去(右半分か左半分かもランダム)
+                ColorState self = _turnState == TurnState.Player1 ? ColorState.Player1 : ColorState.Player2;
+                bool clearRight = Random.Range(0, 2) == 0;
+                _boardSurfaceRule.ClearHalfFrontLine(self, clearRight);
+            }
+            else if (a == 3)
+            {
+                // 次のターンのプレイヤーの手札枚数を半減
+                _deckRule.NextTurnHalfHand = true;
+            }
+            else if (a == 4)
+            {
+                // 盤面が中心を境に反転する
+                _boardSurfaceRule.FlipBoardHorizontal(_deckRule);
+            }
+        }
     }
 
     public void SetCard(List<Vector2Int> positions, int id)
@@ -97,7 +144,15 @@ public class TurnRule : IUpdateRule, ITurnManagement
     {
         _usedBomb = true;
         _deckRule.CanGenerateBomb = false;
-        _discardedTileCount += _boardSurfaceRule.ClearColor();
+        if (_turnState == TurnState.Player1)
+        {
+            _player1DiscardedCount += _boardSurfaceRule.ClearColor();
+        }
+        else
+        {
+            _player2DiscardedCount += _boardSurfaceRule.ClearColor();
+        }
+
         _boardSurfaceRule.ReleaseAllCards(_deckRule);
         _boardSurfaceRule.ChangeColor(new(2, 0), ColorState.Player2);
         _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
@@ -131,19 +186,27 @@ public class TurnRule : IUpdateRule, ITurnManagement
         Sequence seq = DOTween.Sequence();
         if (_turnCount % 3 == 0)
         {
-            ColorState dominantPlayer = _boardSurfaceRule.GetMostTouchPlayer();
+            ColorState dominantPlayer = _boardSurfaceRule.GetMostTouchPlayer(
+                _player1DiscardedCount, _player2DiscardedCount);
 
             bool moved = false;
             if (dominantPlayer == ColorState.Player1)
             {
-                // P1優勢 → ボーダーをP2側へ
-                moved = _boardSurfaceRule.MoveBorder(true, ref seq);
+                for (int i = 0; i < _boardSurfaceRule.NextBorderMoveBonus; i++)
+                {
+                    if (!_boardSurfaceRule.MoveBorder(true, ref seq)) break;
+                    moved = true;
+                }
             }
             else if (dominantPlayer == ColorState.Player2)
             {
-                // P2優勢 → ボーダーをP1側へ
-                moved = _boardSurfaceRule.MoveBorder(false, ref seq);
+                for (int i = 0; i < _boardSurfaceRule.NextBorderMoveBonus; i++)
+                {
+                    if (!_boardSurfaceRule.MoveBorder(false, ref seq)) break;
+                    moved = true;
+                }
             }
+            _boardSurfaceRule.NextBorderMoveBonus = 1;
 
             if (!moved && dominantPlayer != ColorState.None)
             {

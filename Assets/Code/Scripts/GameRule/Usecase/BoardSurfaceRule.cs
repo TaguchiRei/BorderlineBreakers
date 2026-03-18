@@ -27,6 +27,9 @@ public class BoardSurfaceRule : IBoard
     [HideInInspector] public Color Player1Color = Color.red;
     [HideInInspector] public Color Player2Color = Color.blue;
 
+    // 特殊効果: 次のボーダー移動回数ボーナス（通常1、a==1で2になる）
+    public int NextBorderMoveBonus = 1;
+
     [Header("GridSetting & RotationSettings")] [SerializeField]
     private Vector2Int _gridSize;
 
@@ -104,7 +107,6 @@ public class BoardSurfaceRule : IBoard
         }
     }
 
-
     public void CheckAndRemoveCards(IDeckRule deckRule)
     {
         List<PlacedCard> toRemove = new();
@@ -165,7 +167,6 @@ public class BoardSurfaceRule : IBoard
 
     public void ReleaseAllCards(IDeckRule deckRule)
     {
-        // リスト直接変更を避けるためコピーを作成
         var allCards = new List<PlacedCard>(_placedCards);
 
         foreach (var card in allCards)
@@ -252,7 +253,7 @@ public class BoardSurfaceRule : IBoard
         }
     }
 
-    public ColorState GetMostTouchPlayer()
+    public ColorState GetMostTouchPlayer(int p1, int p2)
     {
         var checkHeight = (_gridSize.y / 2) - _borderHeight;
         var counter = 0;
@@ -261,6 +262,9 @@ public class BoardSurfaceRule : IBoard
             if (_colorStates[i, checkHeight] == ColorState.Player1) counter++;
             else if (_colorStates[i, checkHeight] == ColorState.Player2) counter--;
         }
+
+        counter += p1 / 2;
+        counter -= p2 / 2;
 
         return counter switch { 0 => ColorState.None, > 0 => ColorState.Player1, < 0 => ColorState.Player2 };
     }
@@ -281,6 +285,121 @@ public class BoardSurfaceRule : IBoard
         }
 
         return count;
+    }
+
+    // -------------------------------------------------------
+    // 特殊効果メソッド群
+    // -------------------------------------------------------
+
+    /// <summary>
+    /// 指定プレイヤーの最前列（ボーダーに最も近い行）のY座標を返す。
+    /// 該当するマスがなければ -1 を返す。
+    /// </summary>
+    private int GetFrontLineY(ColorState owner)
+    {
+        int borderY = BorderOriginHeight;
+
+        if (owner == ColorState.Player1)
+        {
+            // Player1はborderY以上(上)側で最もborderYに近い行を探す
+            for (int y = borderY; y < _gridSize.y; y++)
+            {
+                for (int x = 0; x < _gridSize.x; x++)
+                {
+                    if (_colorStates[x, y] == ColorState.Player1) return y;
+                }
+            }
+        }
+        else if (owner == ColorState.Player2)
+        {
+            // Player2はborderY以下(下)側で最もborderYに近い行を探す
+            for (int y = borderY; y >= 0; y--)
+            {
+                for (int x = 0; x < _gridSize.x; x++)
+                {
+                    if (_colorStates[x, y] == ColorState.Player2) return y;
+                }
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>
+    /// a == 0: 相手の最前列を色・occupancy問わず全てNoneにする
+    /// </summary>
+    public void ClearFrontLine(ColorState opponent)
+    {
+        int frontY = GetFrontLineY(opponent);
+        if (frontY < 0) return;
+
+        for (int x = 0; x < _gridSize.x; x++)
+        {
+            if (_colorStates[x, frontY] == ColorState.None) continue;
+            _occupancyGrid[x, frontY] = 0;
+            ChangeColor(new Vector2Int(x, frontY), ColorState.None);
+        }
+    }
+
+    /// <summary>
+    /// a == 2: 自身の最前列の右半分 or 左半分をNoneにする
+    /// </summary>
+    public void ClearHalfFrontLine(ColorState self, bool clearRight)
+    {
+        int frontY = GetFrontLineY(self);
+        if (frontY < 0) return;
+
+        int half   = _gridSize.x / 2;
+        int startX = clearRight ? half : 0;
+        int endX   = clearRight ? _gridSize.x : half;
+
+        for (int x = startX; x < endX; x++)
+        {
+            if (_colorStates[x, frontY] == ColorState.None) continue;
+            _occupancyGrid[x, frontY] = 0;
+            ChangeColor(new Vector2Int(x, frontY), ColorState.None);
+        }
+    }
+
+    /// <summary>
+    /// a == 4: 盤面をX軸中心で左右反転する。
+    /// colorStates・occupancyGrid・PlacedCardの座標を全て入れ替えてから再描画する。
+    /// </summary>
+    public void FlipBoardHorizontal(IDeckRule deckRule)
+    {
+        // colorStates と occupancyGrid を左右スワップ
+        for (int y = 0; y < _gridSize.y; y++)
+        {
+            for (int x = 0; x < _gridSize.x / 2; x++)
+            {
+                int mirrorX = _gridSize.x - 1 - x;
+
+                (_occupancyGrid[x, y], _occupancyGrid[mirrorX, y])
+                    = (_occupancyGrid[mirrorX, y], _occupancyGrid[x, y]);
+
+                (_colorStates[x, y], _colorStates[mirrorX, y])
+                    = (_colorStates[mirrorX, y], _colorStates[x, y]);
+            }
+        }
+
+        // PlacedCard が持つ座標リストも反転
+        foreach (var card in _placedCards)
+        {
+            for (int i = 0; i < card.CoveredPositions.Count; i++)
+            {
+                var pos = card.CoveredPositions[i];
+                card.CoveredPositions[i] = new Vector2Int(_gridSize.x - 1 - pos.x, pos.y);
+            }
+        }
+
+        // タイルのビジュアルを全再描画
+        for (int y = 0; y < _gridSize.y; y++)
+        {
+            for (int x = 0; x < _gridSize.x; x++)
+            {
+                ChangeColor(new Vector2Int(x, y), _colorStates[x, y]);
+            }
+        }
     }
 }
 

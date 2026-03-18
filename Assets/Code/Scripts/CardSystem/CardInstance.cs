@@ -15,13 +15,13 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     [SerializeField] private GridLayoutGroup cardPaintArea;
     [SerializeField] private GameObject tilePrefab;
 
-    [Header("表示アニメーションの設定")]
-    [SerializeField] private float openDuration = 0.6f;
+    [Header("表示アニメーションの設定")] [SerializeField]
+    private float openDuration = 0.6f;
+
     [SerializeField] private float openDelay = 0.2f;
     [SerializeField] private Ease openEase = Ease.InOutSine;
 
-    [Header("ホバー時の設定")] 
-    [SerializeField] private Ease hoverEase = Ease.InOutSine;
+    [Header("ホバー時の設定")] [SerializeField] private Ease hoverEase = Ease.InOutSine;
     [SerializeField] private float hoverDuration = 0.25f;
     [SerializeField] private float hoverScale = 1.1f;
 

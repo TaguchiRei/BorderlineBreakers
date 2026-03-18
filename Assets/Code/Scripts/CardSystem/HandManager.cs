@@ -53,8 +53,7 @@ public class HandManager : MonoBehaviour
         for (int i = 0; i < MAX_HAND_SIZE; i++)
         {
             if (i >= cards.Count || _cardSlots[i] == null) continue;
-
-            Debug.Log($"カード生成: {cards.ElementAt(i).CardName}");
+            
             var cardInstance = Instantiate(cardInstancePrefab, _cardSlots[i]);
             _cardInstances[i] = cardInstance;
 

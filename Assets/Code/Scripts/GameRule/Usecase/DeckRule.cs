@@ -7,6 +7,8 @@ using Random = UnityEngine.Random;
 public class DeckRule : IDeckRule
 {
     public bool CanGenerateBomb { get; set; }
+    public bool NextTurnHalfHand { get; set; } = false;
+
     public int TurnCount = 0;
     public bool Player1Turn = false;
     public Color Player1Color = Color.red;
@@ -52,10 +54,12 @@ public class DeckRule : IDeckRule
     {
         _handRule.CurrentDeck = Player1Turn ? _player1Deck : _player2Deck;
         _handRule.Color = Player1Turn ? Player1Color : Player2Color;
+        _handRule.HalfHand = NextTurnHalfHand;
+        NextTurnHalfHand = false;
 
         if (CanGenerateBomb)
         {
-            //不利側のターン且つ
+            // 不利側のターン且つ
             if (Player1Turn && _board.BorderOrigin < 0 ||
                 !Player1Turn && _board.BorderOrigin > 0)
             {
@@ -82,7 +86,6 @@ public class DeckRule : IDeckRule
 
         _handRule.StartGame();
     }
-
 
     public CardData GetCardInHand(int id)
     {
