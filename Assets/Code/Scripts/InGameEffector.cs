@@ -36,18 +36,23 @@ public class InGameEffector : MonoBehaviour
     [MethodExecutor("Result")]
     private async void ResultTest()
     {
-        ShowWinner(RuleState.Player1Win, Color.red);
+        UpdateResultText(RuleState.Player1Win, Color.red);
+        ShowResult();
         await Task.Delay(3000);
-        ShowWinner(RuleState.Player2Win, Color.blue);
+        UpdateResultText(RuleState.Player2Win, Color.blue);
+        ShowResult();
         await Task.Delay(3000);
-        ShowWinner(RuleState.Player1Perfect, Color.red);
+        UpdateResultText(RuleState.Player1Perfect, Color.red);
+        ShowResult();
         await Task.Delay(3000);
-        ShowWinner(RuleState.Player2Perfect, Color.blue);
+        UpdateResultText(RuleState.Player2Perfect, Color.blue);
+        ShowResult();
         await Task.Delay(3000);
-        ShowWinner(RuleState.Draw, Color.white);
+        UpdateResultText(RuleState.Draw, Color.white);
+        ShowResult();
     }
 
-    public void ShowWinner(RuleState resultState, Color textColor)
+    public void UpdateResultText(RuleState resultState, Color textColor)
     {
         var resultData = _resultTextPair.FirstOrDefault(pair => pair.State == resultState);
         _aboveText.text = resultData.AboveText;
@@ -63,6 +68,10 @@ public class InGameEffector : MonoBehaviour
         }
         
         _belowText.color = textColor;
+    }
+
+    public void ShowResult()
+    {
         _animator.SetTrigger("Result");
     }
 

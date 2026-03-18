@@ -5,9 +5,15 @@ using UsefulAttribute;
 
 public class SceneRule : MonoBehaviour
 {
-    [SerializeField] private bool _isUp;
-    [SerializeReference, SubclassSelector] private IRule[] _rules;
-    
+    [SerializeField]
+    private bool _isUp;
+
+    [SerializeField]
+    private InGameEffector _inGameEffector;
+
+    [SerializeReference, SubclassSelector]
+    private IRule[] _rules;
+
     private Action _updates;
 
     private void Start()
@@ -42,9 +48,31 @@ public class SceneRule : MonoBehaviour
             rule.Stop();
             ruleStates.Add(rule.State);
         }
-        
-        //TODO 各種リザルトの表示を実装する
-        
+
+        var color = state switch
+        {
+            RuleState.Player1Win or RuleState.Player1Perfect => Color.red,
+            RuleState.Player2Win or RuleState.Player2Perfect => Color.blue,
+            RuleState.Draw => Color.white,
+            _ => throw new ArgumentOutOfRangeException(nameof(state), state, null)
+        };
+        _inGameEffector.UpdateResultText(state, color);
+        if (state is RuleState.Player1Perfect or RuleState.Player2Perfect)
+        {
+            _inGameEffector.KnockOut(Color.black);
+        }
+        else
+        {
+            _inGameEffector.ShowResult();
+        }
+    }
+    [SerializeField]
+    private RuleState _testState;
+
+    [MethodExecutor("TestResult")]
+    public void TestResult()
+    {
+        OnGameEnd(_testState);
     }
 
     [MethodExecutor("TestRotate")]
