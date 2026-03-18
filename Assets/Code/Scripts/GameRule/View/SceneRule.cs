@@ -24,8 +24,8 @@ public class SceneRule : MonoBehaviour
             }
 
             rule.OnGameEndAction += OnGameEnd;
-
-            rule.StartGame();
+            
+            rule.StartGame((TitleManager.Difficulty)PlayerPrefs.GetInt("SelectedDifficulty"));
         }
     }
 

@@ -17,12 +17,13 @@ public class DeckRule : IDeckRule
     [SerializeField] private DeckDatabase _database;
 
     [SerializeField] private CardHandRule _handRule;
+    
+    [SerializeField] private int _minBombGenerateTiming = 5;
 
-    [Header("Bomb Settings")] [SerializeField]
-    private int _minBombGenerateTiming = 5;
 
     [SerializeField, Range(0, 100)] private int _bombGeneratePercent;
     [SerializeField] private int _absoluteGenerateTiming;
+    [SerializeField] private int _absoluteGenerateTimingHerd;
 
     private List<CardData> _player1Deck = new();
     private List<CardData> _player2Deck = new();
@@ -32,8 +33,16 @@ public class DeckRule : IDeckRule
 
     private IBoard _board;
 
-    public void StartGame()
+    private int _inGameAbsoluteGenerateTiming;
+    private TitleManager.Difficulty _difficulty;
+
+    public void StartGame(TitleManager.Difficulty difficulty)
     {
+        _difficulty = difficulty;
+        _inGameAbsoluteGenerateTiming =
+            difficulty == TitleManager.Difficulty.Normal
+                ? _inGameAbsoluteGenerateTiming = _absoluteGenerateTiming
+                : _inGameAbsoluteGenerateTiming;
         ServiceLocator.Instance.Get(out _board);
         _player1Deck = new(_database.cards);
         _player2Deck = new(_database.cards);
@@ -65,7 +74,7 @@ public class DeckRule : IDeckRule
             {
                 if (_handRule.GenerateBomb ||
                     Random.Range(0, 100) > _bombGeneratePercent ||
-                    TurnCount >= _absoluteGenerateTiming)
+                    TurnCount >= _inGameAbsoluteGenerateTiming)
                 {
                     _handRule.GenerateBomb = true;
                 }
@@ -84,7 +93,7 @@ public class DeckRule : IDeckRule
             _handRule.GenerateBomb = false;
         }
 
-        _handRule.StartGame();
+        _handRule.StartGame(_difficulty);
     }
 
     public CardData GetCardInHand(int id)
