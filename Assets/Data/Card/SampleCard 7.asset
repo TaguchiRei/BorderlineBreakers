@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 41c610b601baffc40ba077f477e292b0, type: 3}
-  m_Name: SampleCard 2
+  m_Name: SampleCard 7
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   CardName: Sample
   CardDesign: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
   grid:
-    width: 5
-    height: 5
-    data: 01000000010100010001010101010101000100010100000001
+    width: 1
+    height: 2
+    data: 0101
