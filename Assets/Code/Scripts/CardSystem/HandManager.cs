@@ -5,6 +5,7 @@ using UnityEngine;
 public class HandManager : MonoBehaviour
 {
     [SerializeField] private CardInstance cardInstancePrefab;
+    [SerializeField] private BombInstance _bombInstancePrefab;
 
     [SerializeField] private GameObject cardSlotPrefab;
 
@@ -62,6 +63,32 @@ public class HandManager : MonoBehaviour
 
             cardInstance.Init(card, i, color);
         }
+    }
+
+    public void GenerateCardBomb(List<CardData> cards, Color color)
+    {
+        if (_cardSlots[0] == null)
+        {
+            GenerateCardSlots();
+        }
+
+        for (int i = 0; i < MAX_HAND_SIZE - 1; i++)
+        {
+            if (i >= cards.Count || _cardSlots[i] == null) continue;
+
+            Debug.Log($"カード生成: {cards.ElementAt(i).CardName}");
+            var cardInstance = Instantiate(cardInstancePrefab, _cardSlots[i]);
+            _cardInstances[i] = cardInstance;
+
+            //プレイヤーの色に応じて色を変える
+            var card = (i < cards.Count()) ? cards.ElementAt(i) : null;
+
+            cardInstance.Init(card, i, color);
+        }
+
+        Debug.Log("ボム生成");
+
+        Instantiate(_bombInstancePrefab, _cardSlots[MAX_HAND_SIZE - 1]);
     }
 
     public void ClearHand()
