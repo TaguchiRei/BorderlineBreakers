@@ -72,6 +72,8 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     public void Stop()
     {
+        _timeRule.Stop();
+        _deckRule.Stop();
     }
 
     public void Update()
