@@ -100,7 +100,6 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         _currentTurn = _turnManagement.CurrentTurn;
         _cardData = cardData;
 
-        // 2Pの場合は180度回転させる
         SetRotation(_currentTurn == TurnState.Player2);
 
         cardImage.sprite = cardData.CardDesign;
@@ -171,8 +170,6 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         _cardWindowGroup.DOFade(0.25f, 0.1f).SetEase(Ease.InSine);
 
         _originalParent = transform.parent;
-
-        // ワールド座標を維持したままCanvasへ
         transform.SetParent(_canvas.transform, true);
 
         returnTween?.Kill();
@@ -186,7 +183,6 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     public void OnDrag(PointerEventData eventData)
     {
-        // ワールド座標で移動
         Vector3 worldPos = _rectTransform.position;
         worldPos += (Vector3)(eventData.delta / _canvas.scaleFactor);
         _rectTransform.position = worldPos;
@@ -201,7 +197,6 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         int width = _iBoardInstance.GridSize.x;
         int height = _iBoardInstance.GridSize.y;
 
-        // 最近傍タイル探索
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
@@ -222,24 +217,21 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         if (nearestTile == null) return;
 
-        // 前回プレビュークリア
         foreach (var tile in _lastPreviewTiles)
-        {
             tile.TogglePreview(false, Color.clear);
-        }
-
         _lastPreviewTiles.Clear();
 
         var gridPos = nearestTile.GridPosition;
 
         bool canDrop = false;
         bool outside = false;
-        bool partiallyOnSide = false;
+        bool exceedsBorder = false;
         int borderY = _iBoardInstance.BorderHeight;
 
-        _colorTiles.Clear();
+        ColorState myColor = _currentTurn == TurnState.Player1
+            ? ColorState.Player1
+            : ColorState.Player2;
 
-        // 中心基準オフセット
         Vector2Int rotatedSize = GetRotatedSize();
         int offsetX = rotatedSize.x / 2;
         int offsetY = rotatedSize.y / 2;
@@ -251,7 +243,6 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 int boardX = gridPos.x + x - offsetX;
                 int boardY = gridPos.y + y - offsetY;
 
-                // 負方向も含めた範囲チェック
                 if (boardX < 0 || boardY < 0 ||
                     boardX >= _iBoardInstance.GridSize.x ||
                     boardY >= _iBoardInstance.GridSize.y)
@@ -268,43 +259,35 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
                 if (!hasTile) continue;
 
-                // ボーダー制限チェック: 少なくとも1マスは自陣側(またはボーダーライン上)にあること
                 if (_currentTurn == TurnState.Player1)
                 {
-                    if (boardY <= borderY) partiallyOnSide = true;
+                    if (boardY < borderY) exceedsBorder = true;
                 }
                 else
                 {
-                    if (boardY >= borderY) partiallyOnSide = true;
+                    if (boardY > borderY) exceedsBorder = true;
                 }
 
-                if (canDrop) continue;
-
-                //タイルが存在し、まだcanDropがfalseの場合
-                foreach (var offset in CheckPositions)
+                if (!canDrop)
                 {
-                    int checkX = boardX + offset.x;
-                    int checkY = boardY + offset.y;
-
-                    //オフセットをかけた位置が範囲外ならスキップ
-                    if (checkX < 0 || checkY < 0 ||
-                        checkX >= _iBoardInstance.GridSize.x ||
-                        checkY >= _iBoardInstance.GridSize.y)
+                    foreach (var offset in CheckPositions)
                     {
-                        continue;
-                    }
+                        int checkX = boardX + offset.x;
+                        int checkY = boardY + offset.y;
 
-                    //オフセットをかけた位置が同じ色だったらcanDropをtrueにする
-                    if (_iBoardInstance.BoardState[checkX, checkY].ToString() == _currentTurn.ToString())
-                    {
-                        canDrop = true;
-                        break;
+                        if (checkX < 0 || checkY < 0 ||
+                            checkX >= _iBoardInstance.GridSize.x ||
+                            checkY >= _iBoardInstance.GridSize.y)
+                            continue;
+
+                        if (_iBoardInstance.BoardState[checkX, checkY] == myColor)
+                            canDrop = true;
                     }
                 }
             }
         }
 
-        _canDrop = canDrop & !outside & partiallyOnSide;
+        _canDrop = canDrop && !outside && !exceedsBorder;
 
         var color = _canDrop ? _canDropColor : _cantDropColor;
 
@@ -312,10 +295,13 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         {
             tile.TogglePreview(hasTile, hasTile ? color : Color.clear);
             if (hasTile)
-            {
                 _lastPreviewTiles.Add(tile);
-            }
         }
+
+        _colorTiles.Clear();
+
+        // ★デバッグログ（確認後に削除してください）
+        Debug.Log($"[Border] turn={_currentTurn} nearestRaw={nearestTile.GridPosition} borderY={borderY} exceedsBorder={exceedsBorder} canDrop={canDrop} outside={outside}");
     }
 
     public void OnPointerUp(PointerEventData eventData)
@@ -324,24 +310,19 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         if (_canDrop)
         {
-            Debug.Log("Drop");
             List<Vector2Int> paintTilePositions = new();
             foreach (var tile in _lastPreviewTiles)
             {
                 tile.TogglePreview(false, Color.clear);
                 paintTilePositions.Add(tile.GridPosition);
             }
-
             _turnManagement.SetCard(paintTilePositions, _cardId);
         }
         else
         {
             foreach (var tile in _lastPreviewTiles)
-            {
                 tile.TogglePreview(false, Color.clear);
-            }
         }
-
 
         _lastPreviewTiles.Clear();
 
@@ -381,13 +362,10 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             case ShapeRotate.None:
                 return _cardData.grid.Get(x, y);
             case ShapeRotate.RotateR90:
-                // x' = y, y' = h - 1 - x
                 return _cardData.grid.Get(y, h - 1 - x);
             case ShapeRotate.RotateR180:
-                // x' = w - 1 - x, y' = h - 1 - y
                 return _cardData.grid.Get(w - 1 - x, h - 1 - y);
             case ShapeRotate.RotateR270:
-                // x' = w - 1 - y, y' = x
                 return _cardData.grid.Get(w - 1 - y, x);
             default:
                 return _cardData.grid.Get(x, y);
@@ -397,10 +375,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private Vector2Int GetRotatedSize()
     {
         if (_shapeRotate == ShapeRotate.RotateR90 || _shapeRotate == ShapeRotate.RotateR270)
-        {
             return new Vector2Int(_cardData.grid.height, _cardData.grid.width);
-        }
-
         return new Vector2Int(_cardData.grid.width, _cardData.grid.height);
     }
 }
