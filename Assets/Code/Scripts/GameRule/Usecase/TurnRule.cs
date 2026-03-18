@@ -196,6 +196,8 @@ public enum TurnState
 
 public interface ITurnManagement
 {
+    public int DiscardedTiles { get; }
+    
     void SetCard(List<Vector2Int> positions, int id);
     void ClearBoard();
     void CountDiscardedTiles();
