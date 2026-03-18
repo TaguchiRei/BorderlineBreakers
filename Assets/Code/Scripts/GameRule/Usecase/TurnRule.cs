@@ -29,16 +29,14 @@ public class TurnRule : IUpdateRule, ITurnManagement
     private int _turnCount;
     private int _player1DiscardedCount;
     private int _player2DiscardedCount;
+
+    private int _player1NearDiscarded;
+    private int _player2NearDiscarded;
+
     private IUIController _inGameUIController;
-
-    private bool _usedBomb;
-
-    private int _specialCurrentCount;
 
     public void StartGame()
     {
-        _specialCurrentCount = _specialCount;
-        _usedBomb = false;
         _turnCount = 0;
         _turnState = TurnState.Player1;
         _deckRule.Player1Turn = _turnState == TurnState.Player1;
@@ -69,11 +67,17 @@ public class TurnRule : IUpdateRule, ITurnManagement
         if (_turnState == TurnState.Player1)
         {
             _player1DiscardedCount++;
+            _player1NearDiscarded++;
         }
         else
         {
             _player2DiscardedCount++;
+            _player2NearDiscarded++;
         }
+
+        _inGameUIController.UpdateRemainTileCount(Mathf.Max(_specialCount - DiscardedTiles, 0));
+        _inGameUIController.UpdateColorBar((float)_player1DiscardedCount /
+                                           (_player1DiscardedCount + _player2DiscardedCount));
     }
 
     public void Pause()
@@ -92,6 +96,8 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     public void Update()
     {
+        _boardSurfaceRule.ChangeColor(new(2, 0), ColorState.Player2);
+        _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
         _timeRule.Update();
     }
 
@@ -109,7 +115,6 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     public void ClearBoard()
     {
-        _usedBomb = true;
         _deckRule.CanGenerateBomb = false;
         if (_turnState == TurnState.Player1)
         {
@@ -121,9 +126,9 @@ public class TurnRule : IUpdateRule, ITurnManagement
         }
 
         _boardSurfaceRule.ReleaseAllCards(_deckRule);
+        OnEndTurn();
         _boardSurfaceRule.ChangeColor(new(2, 0), ColorState.Player2);
         _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
-        OnEndTurn();
     }
 
     private void OnEndTurn(RuleState state = default)
@@ -132,11 +137,12 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
         Sequence seq = DOTween.Sequence();
 
-        while (DiscardedTiles >= _specialCurrentCount)
+        if (DiscardedTiles >= _specialCount)
         {
-            _specialCurrentCount += _specialCount;
             seq.AppendCallback(ShowSpecialSeq);
-            seq.AppendInterval(3f);
+            seq.AppendInterval(2.8f);
+            _player1DiscardedCount = 0;
+            _player2DiscardedCount = 0;
         }
 
         if (_turnCount >= _turnLimit)
@@ -164,7 +170,10 @@ public class TurnRule : IUpdateRule, ITurnManagement
         if (_turnCount % 3 == 0)
         {
             ColorState dominantPlayer = _boardSurfaceRule.GetMostTouchPlayer(
-                _player1DiscardedCount, _player2DiscardedCount);
+                _player1NearDiscarded, _player2NearDiscarded);
+
+            _player1NearDiscarded = 0;
+            _player2NearDiscarded = 0;
 
             bool moved = false;
             if (dominantPlayer == ColorState.Player1)
@@ -174,6 +183,12 @@ public class TurnRule : IUpdateRule, ITurnManagement
                     if (!_boardSurfaceRule.MoveBorder(true, ref seq)) break;
                     moved = true;
                 }
+
+                if (_boardSurfaceRule.NextBorderMoveBonus == -1)
+                {
+                    if (_boardSurfaceRule.MoveBorder(false, ref seq))
+                        moved = true;
+                }
             }
             else if (dominantPlayer == ColorState.Player2)
             {
@@ -181,6 +196,12 @@ public class TurnRule : IUpdateRule, ITurnManagement
                 {
                     if (!_boardSurfaceRule.MoveBorder(false, ref seq)) break;
                     moved = true;
+                }
+
+                if (_boardSurfaceRule.NextBorderMoveBonus == -1)
+                {
+                    if (_boardSurfaceRule.MoveBorder(true, ref seq))
+                        moved = true;
                 }
             }
 
@@ -203,8 +224,6 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _deckRule.Player1Turn = _turnState == TurnState.Player1;
         _boardSurfaceRule.TurnChange(_turnState, seq, OnStartTurn);
         UpdateUI();
-        _boardSurfaceRule.ChangeColor(new(2, 0), ColorState.Player2);
-        _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
     }
 
     private void ShowSpecialSeq()
@@ -224,7 +243,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         {
             // 次のボーダーライン進行数が２になる
             _boardSurfaceRule.NextBorderMoveBonus = 2;
-            text = $"次の境界線の進行は致命的だ！";
+            text = $"次の境界線の進行は危険だ！";
             color = Color.red;
         }
         else if (a == 2)
@@ -240,9 +259,17 @@ public class TurnRule : IUpdateRule, ITurnManagement
         {
             // 次のターンのプレイヤーの手札枚数を半減
             _deckRule.NextTurnHalfHand = true;
-            text = $"相手は視野狭窄に陥った！";
+            text = $"相手は転んで手札を落とした!";
             color = Color.green;
         }
+        else
+        {
+            // 次のボーダーライン進行数が２になる
+            _boardSurfaceRule.NextBorderMoveBonus = -1;
+            text = $"一歩進んで二歩下がる";
+            color = Color.red;
+        }
+        /*
         else
         {
             // 盤面が中心を境に反転する
@@ -250,6 +277,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
             text = $"これぞ逆転の一手！";
             color = Color.crimson;
         }
+        */
 
         _inGameEffector.ShowAnyTextAnimation(text, color);
     }
