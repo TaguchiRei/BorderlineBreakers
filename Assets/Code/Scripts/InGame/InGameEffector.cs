@@ -30,8 +30,6 @@ public class InGameEffector : MonoBehaviour
         public RuleState State;
         public string AboveText;
         public string BelowText;
-        public TMP_FontAsset AboveFont;
-        public TMP_FontAsset BelowFont;
     }
 
     [MethodExecutor("Result")]
@@ -58,15 +56,6 @@ public class InGameEffector : MonoBehaviour
         var resultData = _resultTextPair.FirstOrDefault(pair => pair.State == resultState);
         _aboveText.text = resultData.AboveText;
         _belowText.text = resultData.BelowText;
-        
-        if (resultData.AboveFont != null)
-        {
-            _aboveText.font = resultData.AboveFont;
-        }
-        if (resultData.BelowFont != null)
-        {
-            _belowText.font = resultData.BelowFont;
-        }
         
         _belowText.color = textColor;
     }
