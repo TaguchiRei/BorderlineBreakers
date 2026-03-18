@@ -296,6 +296,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HandManager
   cardInstancePrefab: {fileID: 8462288718266781550, guid: fc3555ebf568bf54f82f81da7f138bd4, type: 3}
+  _bombInstancePrefab: {fileID: 8899268870207052903, guid: 9c2550703011ba044903d8345f18b86a, type: 3}
   cardSlotPrefab: {fileID: 914677281728649015, guid: 0d818f53e154bc64caa206d3295f028e, type: 3}
 --- !u!1 &314081424
 GameObject:
@@ -338,6 +339,7 @@ MonoBehaviour:
       type: {class: TurnRule, ns: , asm: Assembly-CSharp}
       data:
         _turnLimit: 12
+        _bombTime: 10
         _inputDispatcher: {fileID: 867155535}
         _timeRule:
           _timeLimit: 10
@@ -359,10 +361,10 @@ MonoBehaviour:
         _player1Color: {r: 1, g: 0, b: 0, a: 1}
         _player2Color: {r: 0, g: 0, b: 1, a: 1}
         _deckRule:
+          TurnCount: 0
           Player1Turn: 0
           Player1Color: {r: 1, g: 0, b: 0, a: 1}
           Player2Color: {r: 0, g: 0, b: 1, a: 1}
-          _handCount: 4
           _database: {fileID: 11400000, guid: d15ea0b41bed021459b15a27cb9fff2c, type: 2}
           _handRule:
             CurrentDeck: []
@@ -370,6 +372,10 @@ MonoBehaviour:
             input: {fileID: 867155535}
             handManager: {fileID: 196581021}
             deckDatabase: {fileID: 11400000, guid: d15ea0b41bed021459b15a27cb9fff2c, type: 2}
+            GenerateBomb: 0
+          _minBombGenerateTiming: 5
+          _bombGeneratePercent: 0
+          _absoluteGenerateTiming: 0
 --- !u!4 &314081426
 Transform:
   m_ObjectHideFlags: 0
