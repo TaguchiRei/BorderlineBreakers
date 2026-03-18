@@ -15,6 +15,6 @@ MonoBehaviour:
   CardName: Sample
   CardDesign: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
   grid:
-    width: 5
-    height: 5
-    data: 00000000000000010000000101010000000100000000000000
+    width: 3
+    height: 3
+    data: 000100010101000100

@@ -1,16 +1,17 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 public class HandManager : MonoBehaviour
 {
-    [SerializeField]
-    private CardInstance cardInstancePrefab;
+    [SerializeField] private CardInstance cardInstancePrefab;
 
-    [SerializeField]
-    private GameObject cardSlotPrefab;
+    [SerializeField] private GameObject cardSlotPrefab;
 
     private const int MAX_HAND_SIZE = 4;
     private readonly Transform[] _cardSlots = new Transform[MAX_HAND_SIZE];
+
+    private IDeckRule _deckRule;
 
     [ContextMenu("Validate Grid Layout")]
     private void ValidateGridLayout()
@@ -33,32 +34,34 @@ public class HandManager : MonoBehaviour
                 Destroy(slot.gameObject);
             }
         }
+
         for (int i = 0; i < MAX_HAND_SIZE; i++)
         {
             _cardSlots[i] = Instantiate(cardSlotPrefab, transform).transform;
         }
     }
 
-    public void GenerateCard(CardData[] cards)
+    public void GenerateCard(List<CardData> cards, Color color)
     {
         if (_cardSlots[0] == null)
         {
             GenerateCardSlots();
         }
-        
+
         for (int i = 0; i < MAX_HAND_SIZE; i++)
         {
-            if (i >= cards.Length || _cardSlots[i] == null) continue;
-            
+            if (i >= cards.Count || _cardSlots[i] == null) continue;
+
             Debug.Log($"カード生成: {cards.ElementAt(i).CardName}");
             var cardInstance = Instantiate(cardInstancePrefab, _cardSlots[i]);
-            
-            //TODO: プレイヤーの色に応じて色を変える（仮に赤色で初期化）
+
+            //プレイヤーの色に応じて色を変える
             var card = (i < cards.Count()) ? cards.ElementAt(i) : null;
-            cardInstance.Init(card, Color.red);
+
+            cardInstance.Init(card, i, color);
         }
     }
-    
+
     public void ClearHand()
     {
         foreach (Transform child in transform)

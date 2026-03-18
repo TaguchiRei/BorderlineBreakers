@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using NUnit.Framework;
 using UnityEngine;
 using UsefulAttribute;
 
@@ -37,15 +36,14 @@ public class SceneRule : MonoBehaviour
     /// <param name="state"></param>
     private void OnGameEnd(RuleState state)
     {
-        if (state == RuleState.TimeOver)
+        List<RuleState> ruleStates = new List<RuleState>();
+        foreach (var rule in _rules)
         {
-            List<RuleState> ruleStates = new List<RuleState>();
-            foreach (var rule in _rules)
-            {
-                rule.Stop();
-                ruleStates.Add(rule.State);
-            }
+            rule.Stop();
+            ruleStates.Add(rule.State);
         }
+        
+        //TODO 各種リザルトの表示を実装する
     }
 
     [MethodExecutor("TestRotate")]
