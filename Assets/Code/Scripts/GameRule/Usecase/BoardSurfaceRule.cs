@@ -16,31 +16,27 @@ public class BoardSurfaceRule : IBoard
     private int _nextInstanceId = 1;
 
     public int BorderOriginHeight => -_borderHeight + _gridSize.y / 2;
-
     public int BorderOrigin => _borderHeight;
+    public bool IsFlipped => _isFlipped;
 
     public GridTile[,] GetAllTiles() => _board;
-
     public int Result => _borderHeight;
 
     [HideInInspector] public Color DefaultColor = Color.white;
     [HideInInspector] public Color Player1Color = Color.red;
     [HideInInspector] public Color Player2Color = Color.blue;
 
-    // 特殊効果: 次のボーダー移動回数ボーナス（通常1、a==1で2になる）
     public int NextBorderMoveBonus = 1;
 
-    [Header("GridSetting & RotationSettings")] [SerializeField]
-    private Vector2Int _gridSize;
-
+    [Header("GridSetting & RotationSettings")]
+    [SerializeField] private Vector2Int _gridSize;
     [SerializeField] private GameObject _tilePrefab;
     [SerializeField] private GridLayoutGroup _gridPanel;
     [SerializeField] private Ease _ease = Ease.OutBack;
     [SerializeField] private float _rotateDuration = 0.5f;
 
-    [Header("BorderLineSetting"), SerializeField]
-    private RectTransform _borderLineRect;
-
+    [Header("BorderLineSetting")]
+    [SerializeField] private RectTransform _borderLineRect;
     [SerializeField] private float _borderMoveDuration;
     [SerializeField] private Ease _borderEase = Ease.OutBack;
     [SerializeField] private RectTransform _rotationRect;
@@ -51,6 +47,7 @@ public class BoardSurfaceRule : IBoard
     private Sequence _currentSequence;
 
     private int _borderHeight;
+    private bool _isFlipped = false;
     private Vector2 _borderBasePosition;
     private float _borderMoveLength;
 
@@ -136,19 +133,13 @@ public class BoardSurfaceRule : IBoard
                 {
                     if (card.Owner == ColorState.Player1)
                     {
-                        if (pos.y >= borderY)
-                        {
-                            allOutside = false;
-                            break;
-                        }
+                        bool inTerritory = _isFlipped ? pos.y <= borderY : pos.y >= borderY;
+                        if (inTerritory) { allOutside = false; break; }
                     }
                     else if (card.Owner == ColorState.Player2)
                     {
-                        if (pos.y <= borderY)
-                        {
-                            allOutside = false;
-                            break;
-                        }
+                        bool inTerritory = _isFlipped ? pos.y >= borderY : pos.y <= borderY;
+                        if (inTerritory) { allOutside = false; break; }
                     }
                 }
 
@@ -293,33 +284,28 @@ public class BoardSurfaceRule : IBoard
 
     /// <summary>
     /// 指定プレイヤーの最前列（ボーダーに最も近い行）のY座標を返す。
+    /// IsFlipped を考慮して検索方向を切り替える。
     /// 該当するマスがなければ -1 を返す。
     /// </summary>
     private int GetFrontLineY(ColorState owner)
     {
         int borderY = BorderOriginHeight;
 
-        if (owner == ColorState.Player1)
+        // 反転していない時: Player1は上(borderY以上)、Player2は下(borderY以下)
+        // 反転している時:   Player1は下(borderY以下)、Player2は上(borderY以上)
+        bool searchUp = (owner == ColorState.Player1) != _isFlipped;
+
+        if (searchUp)
         {
-            // Player1はborderY以上(上)側で最もborderYに近い行を探す
             for (int y = borderY; y < _gridSize.y; y++)
-            {
                 for (int x = 0; x < _gridSize.x; x++)
-                {
-                    if (_colorStates[x, y] == ColorState.Player1) return y;
-                }
-            }
+                    if (_colorStates[x, y] == owner) return y;
         }
-        else if (owner == ColorState.Player2)
+        else
         {
-            // Player2はborderY以下(下)側で最もborderYに近い行を探す
             for (int y = borderY; y >= 0; y--)
-            {
                 for (int x = 0; x < _gridSize.x; x++)
-                {
-                    if (_colorStates[x, y] == ColorState.Player2) return y;
-                }
-            }
+                    if (_colorStates[x, y] == owner) return y;
         }
 
         return -1;
@@ -362,44 +348,50 @@ public class BoardSurfaceRule : IBoard
     }
 
     /// <summary>
-    /// a == 4: 盤面をX軸中心で左右反転する。
-    /// colorStates・occupancyGrid・PlacedCardの座標を全て入れ替えてから再描画する。
+    /// a == 4: 盤面を上下反転する。
+    /// colorStates・occupancyGrid・PlacedCardの座標を全て上下反転する。
+    /// Owner・色の種類はそのまま、位置だけが入れ替わる。
     /// </summary>
-    public void FlipBoardHorizontal(IDeckRule deckRule)
+    public void FlipBoardVertical()
     {
-        // colorStates と occupancyGrid を左右スワップ
-        for (int y = 0; y < _gridSize.y; y++)
+        // 1. colorStates と occupancyGrid を上下スワップ
+        for (int y = 0; y < _gridSize.y / 2; y++)
         {
-            for (int x = 0; x < _gridSize.x / 2; x++)
+            int mirrorY = _gridSize.y - 1 - y;
+            for (int x = 0; x < _gridSize.x; x++)
             {
-                int mirrorX = _gridSize.x - 1 - x;
+                (_colorStates[x, y], _colorStates[x, mirrorY])
+                    = (_colorStates[x, mirrorY], _colorStates[x, y]);
 
-                (_occupancyGrid[x, y], _occupancyGrid[mirrorX, y])
-                    = (_occupancyGrid[mirrorX, y], _occupancyGrid[x, y]);
-
-                (_colorStates[x, y], _colorStates[mirrorX, y])
-                    = (_colorStates[mirrorX, y], _colorStates[x, y]);
+                (_occupancyGrid[x, y], _occupancyGrid[x, mirrorY])
+                    = (_occupancyGrid[x, mirrorY], _occupancyGrid[x, y]);
             }
         }
 
-        // PlacedCard が持つ座標リストも反転
+        // 2. PlacedCard の座標を上下反転
         foreach (var card in _placedCards)
         {
             for (int i = 0; i < card.CoveredPositions.Count; i++)
             {
                 var pos = card.CoveredPositions[i];
-                card.CoveredPositions[i] = new Vector2Int(_gridSize.x - 1 - pos.x, pos.y);
+                card.CoveredPositions[i] = new Vector2Int(pos.x, _gridSize.y - 1 - pos.y);
             }
         }
 
-        // タイルのビジュアルを全再描画
+        // 3. ボーダーの位置を反転
+        _borderHeight = -_borderHeight;
+
+        // 4. 反転フラグをトグル
+        _isFlipped = !_isFlipped;
+
+        // 5. ボーダーラインのビジュアルを更新
+        float targetY = _borderBasePosition.y + (_borderMoveLength * _borderHeight);
+        _borderLineRect.anchoredPosition = new Vector2(_borderLineRect.anchoredPosition.x, targetY);
+
+        // 6. ビジュアルを全再描画
         for (int y = 0; y < _gridSize.y; y++)
-        {
-            for (int x = 0; x < _gridSize.x; x++)
-            {
-                ChangeColor(new Vector2Int(x, y), _colorStates[x, y]);
-            }
-        }
+        for (int x = 0; x < _gridSize.x; x++)
+            ChangeColor(new Vector2Int(x, y), _colorStates[x, y]);
     }
 }
 
@@ -409,6 +401,7 @@ public interface IBoard
     ColorState[,] BoardState { get; }
     int BorderOriginHeight { get; }
     int BorderOrigin { get; }
+    bool IsFlipped { get; }
     GridTile[,] GetAllTiles();
 }
 

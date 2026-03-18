@@ -23,6 +23,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
     [SerializeField] private Color _player1Color = Color.red;
     [SerializeField] private Color _player2Color = Color.blue;
     [SerializeField] private DeckRule _deckRule;
+    [SerializeField] private InGameEffector _inGameEffector;
 
     private TurnState _turnState;
     private int _turnCount;
@@ -92,40 +93,6 @@ public class TurnRule : IUpdateRule, ITurnManagement
     public void Update()
     {
         _timeRule.Update();
-
-        if (DiscardedTiles >= _specialCurrentCount)
-        {
-            _specialCurrentCount += _specialCount;
-            int a = Random.Range(0, 5);
-            if (a == 0)
-            {
-                // 相手の最前列のマスを敵味方問わず全消去(Noneにする)
-                ColorState opponent = _turnState == TurnState.Player1 ? ColorState.Player2 : ColorState.Player1;
-                _boardSurfaceRule.ClearFrontLine(opponent);
-            }
-            else if (a == 1)
-            {
-                // 次のボーダーライン進行数が２になる
-                _boardSurfaceRule.NextBorderMoveBonus = 2;
-            }
-            else if (a == 2)
-            {
-                // 自身の最前列のマスを半分消去(右半分か左半分かもランダム)
-                ColorState self = _turnState == TurnState.Player1 ? ColorState.Player1 : ColorState.Player2;
-                bool clearRight = Random.Range(0, 2) == 0;
-                _boardSurfaceRule.ClearHalfFrontLine(self, clearRight);
-            }
-            else if (a == 3)
-            {
-                // 次のターンのプレイヤーの手札枚数を半減
-                _deckRule.NextTurnHalfHand = true;
-            }
-            else if (a == 4)
-            {
-                // 盤面が中心を境に反転する
-                _boardSurfaceRule.FlipBoardHorizontal(_deckRule);
-            }
-        }
     }
 
     public void SetCard(List<Vector2Int> positions, int id)
@@ -161,6 +128,15 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     private void OnEndTurn(RuleState state = default)
     {
+        Sequence seq = DOTween.Sequence();
+
+        while (DiscardedTiles >= _specialCurrentCount)
+        {
+            _specialCurrentCount += _specialCount;
+            seq.AppendCallback(ShowSpecialSeq);
+            seq.AppendInterval(2.5f);
+        }
+
         if (_turnCount >= _turnLimit)
         {
             var result = _boardSurfaceRule.Result;
@@ -183,7 +159,6 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _deckRule.EndTurn();
         _turnCount++;
 
-        Sequence seq = DOTween.Sequence();
         if (_turnCount % 3 == 0)
         {
             ColorState dominantPlayer = _boardSurfaceRule.GetMostTouchPlayer(
@@ -206,6 +181,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
                     moved = true;
                 }
             }
+
             _boardSurfaceRule.NextBorderMoveBonus = 1;
 
             if (!moved && dominantPlayer != ColorState.None)
@@ -225,6 +201,53 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _deckRule.Player1Turn = _turnState == TurnState.Player1;
         _boardSurfaceRule.TurnChange(_turnState, seq, OnStartTurn);
         UpdateUI();
+    }
+
+    private void ShowSpecialSeq()
+    {
+        int a = Random.Range(0, 5);
+        string text;
+        Color color;
+        if (a == 0)
+        {
+            // 相手の最前列のマスを敵味方問わず全消去(Noneにする)
+            ColorState opponent = _turnState == TurnState.Player1 ? ColorState.Player2 : ColorState.Player1;
+            _boardSurfaceRule.ClearFrontLine(opponent);
+            text = $"{opponent.ToString()}側の最前列マスが消えた！";
+            color = Color.yellow;
+        }
+        else if (a == 1)
+        {
+            // 次のボーダーライン進行数が２になる
+            _boardSurfaceRule.NextBorderMoveBonus = 2;
+            text = $"次の境界線の進行は致命的だ！";
+            color = Color.red;
+        }
+        else if (a == 2)
+        {
+            // 自身の最前列のマスを半分消去(右半分か左半分かもランダム)
+            ColorState self = _turnState == TurnState.Player1 ? ColorState.Player1 : ColorState.Player2;
+            bool clearRight = Random.Range(0, 2) == 0;
+            _boardSurfaceRule.ClearHalfFrontLine(self, clearRight);
+            text = $"{self.ToString()}の最前列マスが半分消えた！";
+            color = Color.red;
+        }
+        else if (a == 3)
+        {
+            // 次のターンのプレイヤーの手札枚数を半減
+            _deckRule.NextTurnHalfHand = true;
+            text = $"相手は視野狭窄に陥った！";
+            color = Color.green;
+        }
+        else
+        {
+            // 盤面が中心を境に反転する
+            _boardSurfaceRule.FlipBoardVertical();
+            text = $"これぞ逆転の一手！";
+            color = Color.crimson;
+        }
+
+        _inGameEffector.ShowAnyTextAnimation(text, color);
     }
 
     private void UpdateUI()

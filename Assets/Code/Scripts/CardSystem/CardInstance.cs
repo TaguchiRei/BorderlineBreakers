@@ -243,6 +243,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             ? ColorState.Player1
             : ColorState.Player2;
 
+
         Vector2Int rotatedSize = GetRotatedSize();
         int offsetX = rotatedSize.x / 2;
         int offsetY = rotatedSize.y / 2;
@@ -274,9 +275,9 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 }
 
                 // ボーダーを越えたマスは破棄
-                bool isDiscard = _currentTurn == TurnState.Player1
-                    ? boardY < borderY
-                    : boardY > borderY;
+                bool isDiscard = _iBoardInstance.IsFlipped
+                    ? (_currentTurn == TurnState.Player1 ? boardY > borderY : boardY < borderY)
+                    : (_currentTurn == TurnState.Player1 ? boardY < borderY : boardY > borderY);
 
                 _colorTiles.Add((grid, true, isDiscard));
 

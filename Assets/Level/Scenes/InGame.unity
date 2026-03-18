@@ -337,8 +337,9 @@ MonoBehaviour:
     - rid: 2576686098270388338
       type: {class: TurnRule, ns: , asm: Assembly-CSharp}
       data:
-        _turnLimit: 12
+        _turnLimit: 487
         _bombTime: 10
+        _specialCount: 2
         _inputDispatcher: {fileID: 867155535}
         _timeRule:
           _timeLimit: 10
@@ -346,6 +347,7 @@ MonoBehaviour:
           DefaultColor: {r: 1, g: 1, b: 1, a: 1}
           Player1Color: {r: 1, g: 0, b: 0, a: 1}
           Player2Color: {r: 0, g: 0, b: 1, a: 1}
+          NextBorderMoveBonus: 1
           _gridSize: {x: 5, y: 11}
           _tilePrefab: {fileID: 2940735169840458256, guid: de2e07868ef67174ab976dd841c8a95f, type: 3}
           _gridPanel: {fileID: 1649655583}
@@ -368,6 +370,7 @@ MonoBehaviour:
           _handRule:
             CurrentDeck: []
             Color: {r: 0, g: 0, b: 0, a: 0}
+            HalfHand: 0
             input: {fileID: 867155535}
             handManager: {fileID: 196581021}
             deckDatabase: {fileID: 11400000, guid: d15ea0b41bed021459b15a27cb9fff2c, type: 2}
