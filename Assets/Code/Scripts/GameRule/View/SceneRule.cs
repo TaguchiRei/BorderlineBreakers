@@ -44,6 +44,7 @@ public class SceneRule : MonoBehaviour
         }
         
         //TODO 各種リザルトの表示を実装する
+        
     }
 
     [MethodExecutor("TestRotate")]

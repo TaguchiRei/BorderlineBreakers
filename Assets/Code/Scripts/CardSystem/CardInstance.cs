@@ -26,6 +26,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     [SerializeField] private Color _canDropColor = Color.green;
     [SerializeField] private Color _cantDropColor = Color.black;
+    [SerializeField] private Color _discardColor = Color.black;
 
     [Header("ドラック＆ドロップの設定")] [SerializeField]
     private Ease returnEase = Ease.OutBack;
@@ -50,8 +51,10 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private int _cardId;
 
     private GridTile[,] _previewTiles;
-    private readonly List<GridTile> _lastPreviewTiles = new();
-    private readonly List<(GridTile, bool)> _colorTiles = new();
+    // (タイル, 有効マスか, 破棄マスか)
+    private readonly List<(GridTile tile, bool hasTile, bool isDiscard)> _colorTiles = new();
+    // (タイル, 破棄マスか)
+    private readonly List<(GridTile tile, bool isDiscard)> _lastPreviewTiles = new();
 
     public void SetRotation(ShapeRotate rotation)
     {
@@ -217,7 +220,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         if (nearestTile == null) return;
 
-        foreach (var tile in _lastPreviewTiles)
+        foreach (var (tile, _) in _lastPreviewTiles)
             tile.TogglePreview(false, Color.clear);
         _lastPreviewTiles.Clear();
 
@@ -225,7 +228,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         bool canDrop = false;
         bool outside = false;
-        bool exceedsBorder = false;
+        bool hasValidTile = false; // 破棄されない自陣マスが1マス以上あるか
         int borderY = _iBoardInstance.BorderHeight;
 
         ColorState myColor = _currentTurn == TurnState.Player1
@@ -235,6 +238,8 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         Vector2Int rotatedSize = GetRotatedSize();
         int offsetX = rotatedSize.x / 2;
         int offsetY = rotatedSize.y / 2;
+
+        _colorTiles.Clear();
 
         for (int x = 0; x < rotatedSize.x; x++)
         {
@@ -247,28 +252,32 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                     boardX >= _iBoardInstance.GridSize.x ||
                     boardY >= _iBoardInstance.GridSize.y)
                 {
-                    bool hasTileOutside = GetRotatedGridValue(x, y);
-                    if (hasTileOutside) outside = true;
+                    if (GetRotatedGridValue(x, y)) outside = true;
                     continue;
                 }
 
                 var grid = _previewTiles[boardX, boardY];
                 bool hasTile = GetRotatedGridValue(x, y);
 
-                _colorTiles.Add((grid, hasTile));
-
-                if (!hasTile) continue;
-
-                if (_currentTurn == TurnState.Player1)
+                if (!hasTile)
                 {
-                    if (boardY < borderY) exceedsBorder = true;
-                }
-                else
-                {
-                    if (boardY > borderY) exceedsBorder = true;
+                    _colorTiles.Add((grid, false, false));
+                    continue;
                 }
 
-                if (!canDrop)
+                // ボーダーを越えたマスは破棄
+                bool isDiscard = _currentTurn == TurnState.Player1
+                    ? boardY < borderY
+                    : boardY > borderY;
+
+                // 破棄されない自陣マスが1マスでもあればOK
+                if (!isDiscard)
+                    hasValidTile = true;
+
+                _colorTiles.Add((grid, true, isDiscard));
+
+                // 破棄マスでない場合のみ隣接・重なり判定
+                if (!isDiscard && !canDrop)
                 {
                     foreach (var offset in CheckPositions)
                     {
@@ -287,18 +296,26 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             }
         }
 
-        _canDrop = canDrop && !outside && !exceedsBorder;
+        // 設置可否: 隣接OK & グリッド外なし & ボーダー行に1マス以上触れている
+        _canDrop = canDrop && !outside && hasValidTile;
 
-        var color = _canDrop ? _canDropColor : _cantDropColor;
-
-        foreach (var (tile, hasTile) in _colorTiles)
+        foreach (var (tile, hasTile, isDiscard) in _colorTiles)
         {
-            tile.TogglePreview(hasTile, hasTile ? color : Color.clear);
-            if (hasTile)
-                _lastPreviewTiles.Add(tile);
-        }
+            if (!hasTile)
+            {
+                tile.TogglePreview(false, Color.clear);
+                continue;
+            }
 
-        _colorTiles.Clear();     
+            // 破棄マス → _discardColor（黒）
+            // 自陣マス → 置ける状態なら _canDropColor（緑）、置けないなら _cantDropColor（黒）
+            Color previewColor = isDiscard
+                ? _discardColor
+                : (_canDrop ? _canDropColor : _cantDropColor);
+
+            tile.TogglePreview(true, previewColor);
+            _lastPreviewTiles.Add((tile, isDiscard));
+        }
     }
 
     public void OnPointerUp(PointerEventData eventData)
@@ -308,16 +325,21 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         if (_canDrop)
         {
             List<Vector2Int> paintTilePositions = new();
-            foreach (var tile in _lastPreviewTiles)
+            foreach (var (tile, isDiscard) in _lastPreviewTiles)
             {
                 tile.TogglePreview(false, Color.clear);
-                paintTilePositions.Add(tile.GridPosition);
+                // 破棄マスは設置リストに含めない
+                if (!isDiscard)
+                {
+                    paintTilePositions.Add(tile.GridPosition);
+                    S
+                }
             }
             _turnManagement.SetCard(paintTilePositions, _cardId);
         }
         else
         {
-            foreach (var tile in _lastPreviewTiles)
+            foreach (var (tile, _) in _lastPreviewTiles)
                 tile.TogglePreview(false, Color.clear);
         }
 

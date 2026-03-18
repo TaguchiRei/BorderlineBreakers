@@ -191,9 +191,6 @@ public class BoardSurfaceRule : IBoard
         Vector2 targetPos = new Vector2(_borderLineRect.anchoredPosition.x, targetY);
         _borderLineRect.DOAnchorPos(targetPos, _borderMoveDuration).SetEase(_borderEase);
 
-        // ★デバッグログ
-        Debug.Log($"[MoveBorder] isUp={isUp} _borderHeight={_borderHeight} BorderHeight={BorderHeight} targetY={targetY}");
-
         return true;
     }
 
