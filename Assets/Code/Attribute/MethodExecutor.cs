@@ -1,14 +1,14 @@
 using System;
 using System.Reflection;
-using UnityEditor;
 using UnityEngine;
 #if UNITY_EDITOR
+using UnityEditor;
 #endif
 
 namespace UsefulAttribute
 {
     [AttributeUsage(AttributeTargets.Method)]
-    public class MethodExecutorAttribute : System.Attribute
+    public class MethodExecutorAttribute : Attribute
     {
         public string ButtonName { get; }
         public bool CanExecuteInEditMode { get; }
@@ -33,10 +33,10 @@ namespace UsefulAttribute
     }
 
 
-    [CustomEditor(typeof(MonoBehaviour), true)]
-    public class InspectorButtonEditor : UnityEditor.Editor
-    {
 #if UNITY_EDITOR
+    [CustomEditor(typeof(MonoBehaviour), true)]
+    public class InspectorButtonEditor : Editor
+    {
         public override void OnInspectorGUI()
         {
             DrawDefaultInspector();
@@ -67,6 +67,6 @@ namespace UsefulAttribute
                 GUI.enabled = true; // 元に戻す
             }
         }
-#endif
     }
+#endif
 }
