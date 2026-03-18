@@ -273,10 +273,6 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                     ? boardY < borderY
                     : boardY > borderY;
 
-                // 破棄されない自陣マスが1マスでもあればOK
-                if (!isDiscard)
-                    hasValidTile = true;
-
                 _colorTiles.Add((grid, true, isDiscard));
 
                 // 破棄マスでない場合のみ隣接・重なり判定
@@ -300,7 +296,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         }
 
         // 設置可否: 隣接OK & グリッド外なし & ボーダー行に1マス以上触れている
-        _canDrop = canDrop && !outside && hasValidTile;
+        _canDrop = canDrop && !outside;
 
         foreach (var (tile, hasTile, isDiscard) in _colorTiles)
         {
@@ -337,6 +333,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 }
                 else
                 {
+                    _turnManagement.
                     _tileEffect?.PlayEffect(tile.GetComponent<RectTransform>().position);
                 }
             }

@@ -7,6 +7,8 @@ using UnityEngine.UI;
 [Serializable]
 public class TurnRule : IUpdateRule, ITurnManagement
 {
+    public int DiscardedTiles => _discardedTileCount;
+
     public TurnState CurrentTurn => _turnState;
     public RuleState State { get; }
     public event Action<RuleState> OnGameEndAction;
@@ -19,16 +21,14 @@ public class TurnRule : IUpdateRule, ITurnManagement
     [SerializeField] private Color _player1Color = Color.red;
     [SerializeField] private Color _player2Color = Color.blue;
     [SerializeField] private DeckRule _deckRule;
-    
-    [Header("UI表示")]
-    [SerializeField]
-    private TMP_Text _remainTurnText;
-    
-    [SerializeField]
-    private TMP_Text _remainBorderText;
+
+    [Header("UI表示")] [SerializeField] private TMP_Text _remainTurnText;
+
+    [SerializeField] private TMP_Text _remainBorderText;
 
     private TurnState _turnState;
     private int _turnCount;
+    private int _discardedTileCount;
 
     public void StartGame()
     {
@@ -40,7 +40,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _boardSurfaceRule.Player2Color = _player2Color;
         _deckRule.Player1Color = _player1Color;
         _deckRule.Player2Color = _player2Color;
-        
+
         UpdateUI();
 
         ServiceLocator.Instance.Register<ITurnManagement>(this);
@@ -55,9 +55,22 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
     }
 
-    public void Pause() { }
-    public void Resume() { }
-    public void Stop() { }
+    public void CountDiscardedTiles()
+    {
+        _discardedTileCount += 1;
+    }
+
+    public void Pause()
+    {
+    }
+
+    public void Resume()
+    {
+    }
+
+    public void Stop()
+    {
+    }
 
     public void Update()
     {
@@ -76,7 +89,9 @@ public class TurnRule : IUpdateRule, ITurnManagement
         OnEndTurn();
     }
 
-    public void RemoveDeck(int id) { }
+    public void RemoveDeck(int id)
+    {
+    }
 
     public void ClearBoard()
     {
@@ -90,9 +105,15 @@ public class TurnRule : IUpdateRule, ITurnManagement
             var result = _boardSurfaceRule.Result;
             switch (result)
             {
-                case 0: OnGameEndAction?.Invoke(RuleState.Draw); return;
-                case > 0: OnGameEndAction?.Invoke(RuleState.Player1Win); return;
-                case < 0: OnGameEndAction?.Invoke(RuleState.Player2Win); return;
+                case 0:
+                    OnGameEndAction?.Invoke(RuleState.Draw);
+                    return;
+                case > 0:
+                    OnGameEndAction?.Invoke(RuleState.Player1Win);
+                    return;
+                case < 0:
+                    OnGameEndAction?.Invoke(RuleState.Player2Win);
+                    return;
             }
         }
 
@@ -177,5 +198,6 @@ public interface ITurnManagement
 {
     void SetCard(List<Vector2Int> positions, int id);
     void ClearBoard();
+    void CountDiscardedTiles();
     TurnState CurrentTurn { get; }
 }
