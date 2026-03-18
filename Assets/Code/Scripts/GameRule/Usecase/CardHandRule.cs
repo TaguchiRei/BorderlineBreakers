@@ -32,11 +32,9 @@ public class CardHandRule : IRule
             int j = Random.Range(0, i + 1);
             (CurrentDeck[i], CurrentDeck[j]) = (CurrentDeck[j], CurrentDeck[i]);
         }
-
-        // 手札半減: GenerateCard は渡したListの枚数分しか生成しないため
-        // 先頭 Max(1, Count/2) 枚だけのビューを渡せばよい
+        
         List<CardData> handDeck = HalfHand
-            ? CurrentDeck.GetRange(0, Mathf.Max(1, CurrentDeck.Count / 2))
+            ? CurrentDeck.GetRange(0,2)
             : CurrentDeck;
         HalfHand = false;
 
