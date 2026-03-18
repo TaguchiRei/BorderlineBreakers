@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -10,16 +11,17 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 {
     [SerializeField] private Image cardImage;
     [SerializeField] private Image cardBackImage;
-    [SerializeField] private Text cardText;
+    [SerializeField] private TMP_Text cardText;
     [SerializeField] private GridLayoutGroup cardPaintArea;
     [SerializeField] private GameObject tilePrefab;
 
-    [Header("表示アニメーションの設定")] [SerializeField]
-    private float openDuration = 0.6f;
-
+    [Header("表示アニメーションの設定")]
+    [SerializeField] private float openDuration = 0.6f;
+    [SerializeField] private float openDelay = 0.2f;
     [SerializeField] private Ease openEase = Ease.InOutSine;
 
-    [Header("ホバー時の設定")] [SerializeField] private Ease hoverEase = Ease.InOutSine;
+    [Header("ホバー時の設定")] 
+    [SerializeField] private Ease hoverEase = Ease.InOutSine;
     [SerializeField] private float hoverDuration = 0.25f;
     [SerializeField] private float hoverScale = 1.1f;
 
@@ -136,6 +138,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         _rectTransform
             .DORotate(Vector3.zero, openDuration)
             .SetEase(openEase)
+            .SetDelay(openDelay)
             .OnUpdate(() =>
             {
                 float y = _rectTransform.localEulerAngles.y;
