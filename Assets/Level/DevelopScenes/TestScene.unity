@@ -534,6 +534,30 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 595779137}
     m_Modifications:
+    - target: {fileID: 1744221623645699055, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+    - target: {fileID: 1744221623645699055, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+    - target: {fileID: 3582426458490162097, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+    - target: {fileID: 3582426458490162097, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+    - target: {fileID: 3686236881262819963, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+    - target: {fileID: 3686236881262819963, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
     - target: {fileID: 3793735416025632239, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
       propertyPath: m_Name
       value: InformationPanel
@@ -618,6 +642,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4566408466490431220, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+    - target: {fileID: 4566408466490431220, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+    - target: {fileID: 7932345703974037239, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+    - target: {fileID: 7932345703974037239, guid: 2330c2474e1d6524cad5879c58819205, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1100,7 +1140,7 @@ MonoBehaviour:
     - rid: 2576686098270388338
       type: {class: TurnRule, ns: , asm: Assembly-CSharp}
       data:
-        _turnLimit: 12
+        _turnLimit: 24
         _inputDispatcher: {fileID: 406719689}
         _timeRule:
           _timeLimit: 10
