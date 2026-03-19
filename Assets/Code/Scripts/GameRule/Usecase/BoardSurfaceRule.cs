@@ -282,20 +282,44 @@ public class BoardSurfaceRule : IBoard
     {
         var checkHeight = (_gridSize.y / 2) - _borderHeight;
         var counter = 0;
+        bool check = false;
         for (int i = 0; i < _gridSize.x; i++)
         {
-            if (_colorStates[i, checkHeight] == ColorState.Player1) counter++;
-            else if (_colorStates[i, checkHeight] == ColorState.Player2) counter--;
+            if (_colorStates[i, checkHeight] == ColorState.Player1)
+            {
+                counter++;
+                check = true;
+            }
+            else if (_colorStates[i, checkHeight] == ColorState.Player2)
+            {
+                counter--;
+                check = true;
+            }
         }
 
         //お互いに触れていない場合は計算に含めない
-        if (counter != 0)
+        if (check)
         {
             counter += p1 / 2;
             counter -= p2 / 2;
         }
 
         return counter switch { 0 => ColorState.None, > 0 => ColorState.Player1, < 0 => ColorState.Player2 };
+    }
+
+    public (int, int) GetBorderColorCount()
+    {
+        var red = 0;
+        var blue = 0;
+        var checkHeight = (_gridSize.y / 2) - _borderHeight;
+
+        for (int i = 0; i < _gridSize.x; i++)
+        {
+            if (_colorStates[i, checkHeight] == ColorState.Player1) red++;
+            else if (_colorStates[i, checkHeight] == ColorState.Player2) blue++;
+        }
+        
+        return (red, blue);
     }
 
     public int ClearColor()
@@ -488,6 +512,7 @@ public interface IBoard
     int BorderOrigin { get; }
     bool IsFlipped { get; }
     GridTile[,] GetAllTiles();
+    (int, int) GetBorderColorCount();
 }
 
 public enum ColorState
