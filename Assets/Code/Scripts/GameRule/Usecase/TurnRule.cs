@@ -342,6 +342,8 @@ public class TurnRule : IUpdateRule, ITurnManagement
                 switch (_boardSurfaceRule.BorderOrigin)
                 {
                     case 0:
+                        text = "何も起こらなかった・・・";
+                        color = Color.green;
                         break;
                     case > 0:
                         text = "形勢逆転";
