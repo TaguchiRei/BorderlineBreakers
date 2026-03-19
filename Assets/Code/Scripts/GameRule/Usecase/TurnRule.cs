@@ -235,7 +235,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     private void ShowSpecialSeq(Sequence parentSeq)
     {
-        int a = 5; //Random.Range(0, 6);
+        int a = Random.Range(0, 6);
         string text = string.Empty;
         Color color = default;
 
