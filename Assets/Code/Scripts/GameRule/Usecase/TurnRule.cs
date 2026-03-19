@@ -149,7 +149,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
             // 両者0のとき
             ratio = 0.5f;
         }
-        
+
         _inGameUIController.UpdateColorBar(ratio);
     }
 
@@ -323,7 +323,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
                 ColorState self = _turnState == TurnState.Player1 ? ColorState.Player1 : ColorState.Player2;
                 bool clearRight = Random.Range(0, 2) == 0;
                 _boardSurfaceRule.ClearFrontLines(self, 1, halfClear: true, clearRight: clearRight);
-                text = "自分の最前列マスが消えた！";
+                text = "自分の最前列マスが一部消えた！";
                 color = Color.red;
                 break;
             case 3:
@@ -350,23 +350,17 @@ public class TurnRule : IUpdateRule, ITurnManagement
                         color = Color.blue;
                         for (int i = 0; i < 2; i++)
                         {
-                            for (int j = 0; j < 2; j++)
-                            {
-                                _boardSurfaceRule.MoveBorder(false, ref parentSeq);
-                            }
+                            _boardSurfaceRule.MoveBorder(false, ref parentSeq);
                         }
 
                         break;
                     case < 0:
-                        text = "盛者必滅";
+                        text = "盛者劣勢";
                         color = Color.red;
                         for (int i = 0; i < 2; i++)
                         {
-                            Sequence seq = DOTween.Sequence();
-                            for (int j = 0; j < 2; j++)
-                            {
-                                _boardSurfaceRule.MoveBorder(true, ref parentSeq);
-                            }
+
+                            _boardSurfaceRule.MoveBorder(true, ref parentSeq);
                         }
 
                         break;
