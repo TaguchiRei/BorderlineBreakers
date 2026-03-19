@@ -337,13 +337,13 @@ MonoBehaviour:
     - rid: 2576686098270388338
       type: {class: TurnRule, ns: , asm: Assembly-CSharp}
       data:
-        _turnLimit: 12
-        _specialCount: 10
+        _turnLimit: 18
+        _specialCount: 15
         _turnLimitHerd: 30
         _specialCountHerd: 10
         _inputDispatcher: {fileID: 867155535}
         _timeRule:
-          _timeLimit: 10
+          _timeLimit: 15
           _timeLimitHerd: 5
         _boardSurfaceRule:
           DefaultColor: {r: 1, g: 1, b: 1, a: 1}
@@ -377,7 +377,7 @@ MonoBehaviour:
             handManager: {fileID: 196581021}
             deckDatabase: {fileID: 11400000, guid: d15ea0b41bed021459b15a27cb9fff2c, type: 2}
             GenerateBomb: 0
-          _minBombGenerateTiming: 5
+          _minBombGenerateTiming: 9
           _bombGeneratePercent: 0
           _absoluteGenerateTiming: 0
           _absoluteGenerateTimingHerd: 0
