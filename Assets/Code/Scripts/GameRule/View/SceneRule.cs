@@ -1,8 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
-using UsefulAttribute;
 using UsefulTools.AutoGenerate;
 
 public class SceneRule : MonoBehaviour
@@ -15,9 +14,9 @@ public class SceneRule : MonoBehaviour
 
     private Action _updates;
 
-    private async void Start()
+    private IEnumerator Start()
     {
-        await Task.Delay(TimeSpan.FromSeconds(3));
+        yield return new WaitForSeconds(2);
         foreach (var rule in _rules)
         {
             if (rule is IUpdateRule updateRule)
