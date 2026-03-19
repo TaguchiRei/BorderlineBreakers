@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UsefulTools.AutoGenerate;
 
 /// <summary>
 /// ボム
@@ -144,6 +145,7 @@ public class BombInstance : MonoBehaviour,
     private void HandleDropSuccess()
     {
         _canvasGroup.DOFade(1f, fadeDuration);
+        SoundManager.Instance.PlaySE(SEType.UseBomb);
         OnDropped?.Invoke();
         ServiceLocator.Instance.Get(out ITurnManagement turnManagement);
         turnManagement.ClearBoard();

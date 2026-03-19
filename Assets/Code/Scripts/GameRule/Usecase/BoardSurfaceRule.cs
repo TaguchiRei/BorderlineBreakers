@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
+using UsefulTools.AutoGenerate;
 using Object = UnityEngine.Object;
 
 [Serializable]
@@ -22,27 +23,48 @@ public class BoardSurfaceRule : IBoard
     public GridTile[,] GetAllTiles() => _board;
     public int Result => _borderHeight;
 
-    [HideInInspector] public Color DefaultColor = Color.white;
-    [HideInInspector] public Color Player1Color = Color.red;
-    [HideInInspector] public Color Player2Color = Color.blue;
+    [HideInInspector]
+    public Color DefaultColor = Color.white;
+
+    [HideInInspector]
+    public Color Player1Color = Color.red;
+
+    [HideInInspector]
+    public Color Player2Color = Color.blue;
 
     public int NextBorderMoveBonus = 1;
 
-    [Header("GridSetting & RotationSettings")] [SerializeField]
+    [Header("GridSetting & RotationSettings")]
+    [SerializeField]
     private Vector2Int _gridSize;
 
-    [SerializeField] private GameObject _tilePrefab;
-    [SerializeField] private GridLayoutGroup _gridPanel;
-    [SerializeField] private Ease _ease = Ease.OutBack;
-    [SerializeField] private float _rotateDuration = 0.5f;
+    [SerializeField]
+    private GameObject _tilePrefab;
 
-    [Header("BorderLineSetting")] [SerializeField]
+    [SerializeField]
+    private GridLayoutGroup _gridPanel;
+
+    [SerializeField]
+    private Ease _ease = Ease.OutBack;
+
+    [SerializeField]
+    private float _rotateDuration = 0.5f;
+
+    [Header("BorderLineSetting")]
+    [SerializeField]
     private RectTransform _borderLineRect;
 
-    [SerializeField] private float _borderMoveDuration;
-    [SerializeField] private Ease _borderEase = Ease.OutBack;
-    [SerializeField] private RectTransform _rotationRect;
-    [SerializeField] private RectTransform _rotationPanel;
+    [SerializeField]
+    private float _borderMoveDuration;
+
+    [SerializeField]
+    private Ease _borderEase = Ease.OutBack;
+
+    [SerializeField]
+    private RectTransform _rotationRect;
+
+    [SerializeField]
+    private RectTransform _rotationPanel;
 
     private GridTile[,] _board;
     private ColorState[,] _colorStates;
@@ -209,7 +231,8 @@ public class BoardSurfaceRule : IBoard
 
         float targetY = _borderBasePosition.y + (_borderMoveLength * _borderHeight);
         Vector2 targetPos = new Vector2(_borderLineRect.anchoredPosition.x, targetY);
-        sequence.Append(_borderLineRect.DOAnchorPos(targetPos, _borderMoveDuration).SetEase(_borderEase));
+        sequence.Append(_borderLineRect.DOAnchorPos(targetPos, _borderMoveDuration).SetEase(_borderEase).OnStart(() =>
+            SoundManager.Instance.PlaySE(SEType.MoveBorder)));
 
         return true;
     }
@@ -224,6 +247,7 @@ public class BoardSurfaceRule : IBoard
         float delta = (targetBase - currentZ + 360f) % 360f;
         var targetZ = currentZ + delta;
 
+        SoundManager.Instance.PlaySE(SEType.RotateGrid);
         _currentSequence = seq;
         _currentSequence.Append(
             _rotationRect.DOLocalRotate(new Vector3(0, 0, targetZ), _rotateDuration, RotateMode.FastBeyond360)
@@ -346,7 +370,7 @@ public class BoardSurfaceRule : IBoard
         bool selfIsUp = (owner == ColorState.Player1) != _isFlipped;
 
         // 自陣の一番奥（消去不可）
-        int selfBackLimit  = selfIsUp ? _gridSize.y - 1 : 0;
+        int selfBackLimit = selfIsUp ? _gridSize.y - 1 : 0;
         // 相手陣の一番奥（消去不可）
         int enemyBackLimit = selfIsUp ? 0 : _gridSize.y - 1;
 
@@ -357,16 +381,16 @@ public class BoardSurfaceRule : IBoard
         // 進行方向の決定
         // lineCount > 0 → ボーダー方向（相手側）へ進む
         // lineCount < 0 → 自陣奥方向へ進む
-        int towardEnemy = selfIsUp ? -1 : 1;  // ボーダー方向
-        int towardSelf  = selfIsUp ?  1 : -1; // 自陣奥方向
+        int towardEnemy = selfIsUp ? -1 : 1; // ボーダー方向
+        int towardSelf = selfIsUp ? 1 : -1; // 自陣奥方向
         int stepDir = lineCount > 0 ? towardEnemy : towardSelf;
 
         // 消去不可の限界行
         int backLimit = lineCount > 0 ? enemyBackLimit : selfBackLimit;
 
         // X範囲
-        int startX = (halfClear && clearRight)  ? _gridSize.x / 2 : 0;
-        int endX   = (halfClear && !clearRight) ? _gridSize.x / 2 : _gridSize.x;
+        int startX = (halfClear && clearRight) ? _gridSize.x / 2 : 0;
+        int endX = (halfClear && !clearRight) ? _gridSize.x / 2 : _gridSize.x;
 
         int steps = Mathf.Abs(lineCount);
         int y = frontY;
