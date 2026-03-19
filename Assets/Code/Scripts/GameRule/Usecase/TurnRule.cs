@@ -243,7 +243,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
         {
             text = "九死に一生を得る";
             color = Color.gold;
-            bool up = _boardSurfaceRule.BorderOrigin > 0;
+            bool up = _boardSurfaceRule.BorderOrigin < 0;
             int moveCount = Math.Abs(_boardSurfaceRule.BorderOrigin);
             for (int i = 0; i < moveCount; i++)
             {
