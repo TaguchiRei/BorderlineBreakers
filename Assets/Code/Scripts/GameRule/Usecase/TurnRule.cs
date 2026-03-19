@@ -300,9 +300,9 @@ public class TurnRule : IUpdateRule, ITurnManagement
                 color = Color.yellow;
                 break;
             case 1:
-                // フラグ設定（即時実行）
-                _boardSurfaceRule.NextBorderMoveBonus = 2;
-                text = "今が好機！";
+                // 次のボーダーライン進行数が２になる
+                _boardSurfaceRule.NextBorderMoveBonus = 3;
+                text = "今が好期！";
                 color = Color.red;
                 break;
             case 2:
