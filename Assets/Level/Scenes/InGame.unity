@@ -1149,6 +1149,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5750430425267255222, guid: dc38f965a843b1f429584c505a93f643, type: 3}
+      propertyPath: useCountDown
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7689676536458291908, guid: dc38f965a843b1f429584c505a93f643, type: 3}
       propertyPath: m_Name
       value: InGameEffector

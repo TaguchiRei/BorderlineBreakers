@@ -3,10 +3,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using UsefulAttribute;
 using UsefulTools.AutoGenerate;
-using Random = UnityEngine.Random;
 
 public class InGameEffector : MonoBehaviour
 {
@@ -20,6 +18,9 @@ public class InGameEffector : MonoBehaviour
 
     [SerializeField] private ResultTextPair[] _resultTextPair;
 
+    [SerializeField]
+    private bool useCountDown;
+
     [Serializable]
     public struct ResultTextPair
     {
@@ -32,7 +33,11 @@ public class InGameEffector : MonoBehaviour
 
     private void Start()
     {
-        CountDown();
+        if (useCountDown)
+        {
+            SoundManager.Instance.PlaySE(SEType.CountDown);
+            CountDown();
+        }
     }
 
     [MethodExecutor("Result")]
