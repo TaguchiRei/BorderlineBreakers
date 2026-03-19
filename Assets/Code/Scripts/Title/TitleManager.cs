@@ -8,7 +8,7 @@ public class TitleManager : MonoBehaviour
     private CanvasGroup _selectPanel;
 
     [SerializeField]
-    private CanvasGroup _settingPanel;
+    private CanvasGroup _howToPanel;
 
     [SerializeField]
     private Button _startButton;
@@ -32,7 +32,7 @@ public class TitleManager : MonoBehaviour
         _selectHardButton.onClick.AddListener(() => SelectDifficulty(Difficulty.Hard));
         _closeSelectButton.onClick.AddListener(CloseSelectPanel);
         _howToPlayButton.onClick.AddListener(OpenHowToPlay);
-        
+
         SoundManager.Instance.PlayBGM(BGMType.BGM_Title);
     }
 
@@ -46,7 +46,7 @@ public class TitleManager : MonoBehaviour
     {
         // ここにHow To Playパネルを開く処理を追加
         SoundManager.Instance.PlaySE(SEType.ButtonClick);
-        Debug.Log("Open How To Play Panel");
+        _howToPanel.gameObject.SetActive(true);
     }
 
     public enum Difficulty
