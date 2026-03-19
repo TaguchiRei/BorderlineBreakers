@@ -50,6 +50,7 @@ public class HowToManager : MonoBehaviour
             gameObject.SetActive(false);
         });
         UpdateArrowButtonInteractability();
+        gameObject.SetActive(false);
     }
 
     private void UpdateArrowButtonInteractability()
