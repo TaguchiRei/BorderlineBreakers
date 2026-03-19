@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UsefulAttribute;
+using UsefulTools.AutoGenerate;
 
 public class SceneRule : MonoBehaviour
 {
@@ -23,8 +24,8 @@ public class SceneRule : MonoBehaviour
             }
 
             rule.OnGameEndAction += OnGameEnd;
-
-            rule.StartGame();
+            
+            rule.StartGame((TitleManager.Difficulty)PlayerPrefs.GetInt("SelectedDifficulty"));
         }
     }
 
@@ -61,41 +62,7 @@ public class SceneRule : MonoBehaviour
         else
         {
             _inGameEffector.ShowResult();
+            SoundManager.Instance.PlayBGM(BGMType.BGM_Result);
         }
     }
-
-#if UNITY_EDITOR
-
-    [SerializeField] private RuleState _testState;
-
-    [MethodExecutor("TestResult")]
-    public void TestResult()
-    {
-        OnGameEnd(_testState);
-    }
-
-    [MethodExecutor("TestRotate")]
-    public void Hoge()
-    {
-        foreach (var rule in _rules)
-        {
-            if (rule is TurnRule turnRule)
-            {
-                turnRule.TurnRuleTest();
-            }
-        }
-    }
-
-    [MethodExecutor("TestMoveBorder")]
-    public void TestMoveBorder()
-    {
-        foreach (var rule in _rules)
-        {
-            if (rule is TurnRule turnRule)
-            {
-                turnRule.TestMoveBorder(_isUp);
-            }
-        }
-    }
-#endif
 }

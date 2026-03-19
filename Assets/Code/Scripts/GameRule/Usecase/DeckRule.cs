@@ -7,6 +7,8 @@ using Random = UnityEngine.Random;
 public class DeckRule : IDeckRule
 {
     public bool CanGenerateBomb { get; set; }
+    public bool NextTurnHalfHand { get; set; } = false;
+
     public int TurnCount = 0;
     public bool Player1Turn = false;
     public Color Player1Color = Color.red;
@@ -15,12 +17,13 @@ public class DeckRule : IDeckRule
     [SerializeField] private DeckDatabase _database;
 
     [SerializeField] private CardHandRule _handRule;
+    
+    [SerializeField] private int _minBombGenerateTiming = 5;
 
-    [Header("Bomb Settings")] [SerializeField]
-    private int _minBombGenerateTiming = 5;
 
     [SerializeField, Range(0, 100)] private int _bombGeneratePercent;
     [SerializeField] private int _absoluteGenerateTiming;
+    [SerializeField] private int _absoluteGenerateTimingHerd;
 
     private List<CardData> _player1Deck = new();
     private List<CardData> _player2Deck = new();
@@ -30,8 +33,16 @@ public class DeckRule : IDeckRule
 
     private IBoard _board;
 
-    public void StartGame()
+    private int _inGameAbsoluteGenerateTiming;
+    private TitleManager.Difficulty _difficulty;
+
+    public void StartGame(TitleManager.Difficulty difficulty)
     {
+        _difficulty = difficulty;
+        _inGameAbsoluteGenerateTiming =
+            difficulty == TitleManager.Difficulty.Normal
+                ? _inGameAbsoluteGenerateTiming = _absoluteGenerateTiming
+                : _inGameAbsoluteGenerateTiming;
         ServiceLocator.Instance.Get(out _board);
         _player1Deck = new(_database.cards);
         _player2Deck = new(_database.cards);
@@ -52,23 +63,38 @@ public class DeckRule : IDeckRule
     {
         _handRule.CurrentDeck = Player1Turn ? _player1Deck : _player2Deck;
         _handRule.Color = Player1Turn ? Player1Color : Player2Color;
+        _handRule.HalfHand = NextTurnHalfHand;
+        NextTurnHalfHand = false;
 
-        if (!CanGenerateBomb) return;
-        //不利側のターン且つ
-        if (Player1Turn && _board.BorderOrigin < 0 || 
-            !Player1Turn && _board.BorderOrigin > 0)
+        if (CanGenerateBomb)
         {
-            if (_handRule.GenerateBomb || 
-                Random.Range(0, 100) > _bombGeneratePercent ||
-                TurnCount >= _absoluteGenerateTiming)
+            // 不利側のターン且つ
+            if (Player1Turn && _board.BorderOrigin < 0 ||
+                !Player1Turn && _board.BorderOrigin > 0)
             {
-                _handRule.GenerateBomb = true;
+                if (_handRule.GenerateBomb ||
+                    Random.Range(0, 100) > _bombGeneratePercent ||
+                    TurnCount >= _inGameAbsoluteGenerateTiming)
+                {
+                    _handRule.GenerateBomb = true;
+                }
+                else
+                {
+                    _handRule.GenerateBomb = false;
+                }
+            }
+            else
+            {
+                _handRule.GenerateBomb = false;
             }
         }
+        else
+        {
+            _handRule.GenerateBomb = false;
+        }
 
-        _handRule.StartGame();
+        _handRule.StartGame(_difficulty);
     }
-
 
     public CardData GetCardInHand(int id)
     {

@@ -1,9 +1,15 @@
 ﻿// 自動生成ファイルの為、手動での編集は上書きされます。
 
-namespace UsefulTOols.AutoGenerate
+namespace UsefulTools.AutoGenerate
 {
     public enum SEType
     {
-        hanakoromo
+        ButtonClick,
+        MoveBorder,
+        OpenCard,
+        PlaceBlock,
+        RotateGrid,
+        SpecialAction,
+        UseBomb
     }
 }

@@ -6,23 +6,19 @@ using UnityEngine;
 using UnityEngine.UI;
 using UsefulAttribute;
 using UsefulTools.AutoGenerate;
+using Random = UnityEngine.Random;
 
 public class InGameEffector : MonoBehaviour
 {
-    [SerializeField]
-    private Animator _animator;
+    [SerializeField] private Animator _animator;
 
-    [SerializeField]
-    private TMP_Text _bannerText;
+    [SerializeField] private TMP_Text _bannerText;
 
-    [SerializeField]
-    private TMP_Text _aboveText;
+    [SerializeField] private TMP_Text _aboveText;
 
-    [SerializeField]
-    private TMP_Text _belowText;
+    [SerializeField] private TMP_Text _belowText;
 
-    [SerializeField]
-    private ResultTextPair[] _resultTextPair;
+    [SerializeField] private ResultTextPair[] _resultTextPair;
 
     [Serializable]
     public struct ResultTextPair
@@ -58,16 +54,17 @@ public class InGameEffector : MonoBehaviour
         var resultData = _resultTextPair.FirstOrDefault(pair => pair.State == resultState);
         _aboveText.text = resultData.AboveText;
         _belowText.text = resultData.BelowText;
-        
+
         if (resultData.AboveFont != null)
         {
             _aboveText.font = resultData.AboveFont;
         }
+
         if (resultData.BelowFont != null)
         {
             _belowText.font = resultData.BelowFont;
         }
-        
+
         _belowText.color = textColor;
     }
 
@@ -86,6 +83,13 @@ public class InGameEffector : MonoBehaviour
     public void ShowNextTurnAnimation(int turn)
     {
         _bannerText.text = $"残り {turn} ターン";
+        _animator.SetTrigger("NextTurn");
+    }
+
+    public void ShowAnyTextAnimation(string text, Color color)
+    {
+        _bannerText.text = text;
+        _bannerText.color = color;
         _animator.SetTrigger("NextTurn");
     }
 

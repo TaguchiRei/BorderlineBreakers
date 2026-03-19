@@ -9,18 +9,22 @@ public class TimeRule : IUpdateRule
     public event Action<RuleState> OnGameEndAction;
 
     [SerializeField] private float _timeLimit = 20;
-    
-    [SerializeField]
-    private Image _timerBar;
 
+    [SerializeField] private float _timeLimitHerd = 5;
+
+    private IUIController _inGameUIController;
     private float _totalTime;
     private bool _isGameEnd;
     private bool _isPause;
 
-    public void StartGame()
+    private TitleManager.Difficulty _difficulty;
+
+    public void StartGame(TitleManager.Difficulty difficulty)
     {
         _totalTime = 0;
         _isGameEnd = false;
+        _difficulty = difficulty;
+        ServiceLocator.Instance.Get(out _inGameUIController);
     }
 
     public void Pause()
@@ -46,12 +50,25 @@ public class TimeRule : IUpdateRule
         }
 
         _totalTime += Time.deltaTime;
-        _timerBar.fillAmount = 1f - _totalTime / _timeLimit;
-        if (_totalTime >= _timeLimit)
+        if (_difficulty == TitleManager.Difficulty.Normal)
         {
-            State = RuleState.TimeOver;
-            Stop();
-            OnGameEndAction?.Invoke(State);
+            _inGameUIController?.UpdateTimeLimitBar(1f - _totalTime / _timeLimit);
+            if (_totalTime >= _timeLimit)
+            {
+                State = RuleState.TimeOver;
+                Stop();
+                OnGameEndAction?.Invoke(State);
+            }
+        }
+        else
+        {
+            _inGameUIController?.UpdateTimeLimitBar(1f - _totalTime / _timeLimitHerd);
+            if (_totalTime >= _timeLimitHerd)
+            {
+                State = RuleState.TimeOver;
+                Stop();
+                OnGameEndAction?.Invoke(State);
+            }
         }
     }
 }

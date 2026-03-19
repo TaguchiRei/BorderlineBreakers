@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c610b601baffc40ba077f477e292b0, type: 3}
   m_Name: SampleCard 16
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  CardName: Sample
+  CardName: "\u5C71"
   CardDesign: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
   grid:
     width: 3
-    height: 5
-    data: 010000000100000001000100010000
+    height: 2
+    data: 000100010001

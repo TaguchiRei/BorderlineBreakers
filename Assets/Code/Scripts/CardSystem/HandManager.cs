@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UsefulTools.AutoGenerate;
 
 public class HandManager : MonoBehaviour
 {
@@ -12,6 +13,7 @@ public class HandManager : MonoBehaviour
     private const int MAX_HAND_SIZE = 4;
     private readonly Transform[] _cardSlots = new Transform[MAX_HAND_SIZE];
     private readonly CardInstance[] _cardInstances = new CardInstance[MAX_HAND_SIZE];
+    private BombInstance _bomb;
 
     private IDeckRule _deckRule;
 
@@ -45,6 +47,7 @@ public class HandManager : MonoBehaviour
 
     public void GenerateCard(List<CardData> cards, Color color)
     {
+        SoundManager.Instance.PlaySE(SEType.OpenCard);
         if (_cardSlots[0] == null)
         {
             GenerateCardSlots();
@@ -54,7 +57,6 @@ public class HandManager : MonoBehaviour
         {
             if (i >= cards.Count || _cardSlots[i] == null) continue;
 
-            Debug.Log($"カード生成: {cards.ElementAt(i).CardName}");
             var cardInstance = Instantiate(cardInstancePrefab, _cardSlots[i]);
             _cardInstances[i] = cardInstance;
 
@@ -88,14 +90,20 @@ public class HandManager : MonoBehaviour
 
         Debug.Log("ボム生成");
 
-        Instantiate(_bombInstancePrefab, _cardSlots[MAX_HAND_SIZE - 1]);
+        _bomb = Instantiate(_bombInstancePrefab, _cardSlots[MAX_HAND_SIZE - 1]);
     }
 
     public void ClearHand()
     {
         foreach (var cardInstance in _cardInstances)
         {
+            if (cardInstance == null) continue;
             Destroy(cardInstance.gameObject);
+        }
+
+        if (_bomb != null)
+        {
+            Destroy(_bomb.gameObject);
         }
     }
 }

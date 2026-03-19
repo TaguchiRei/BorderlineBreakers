@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UsefulTools.AutoGenerate;
 
 [RequireComponent(typeof(CanvasGroup))]
 public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler,
@@ -10,13 +12,14 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 {
     [SerializeField] private Image cardImage;
     [SerializeField] private Image cardBackImage;
-    [SerializeField] private Text cardText;
+    [SerializeField] private TMP_Text cardText;
     [SerializeField] private GridLayoutGroup cardPaintArea;
     [SerializeField] private GameObject tilePrefab;
 
     [Header("表示アニメーションの設定")] [SerializeField]
     private float openDuration = 0.6f;
 
+    [SerializeField] private float openDelay = 0.2f;
     [SerializeField] private Ease openEase = Ease.InOutSine;
 
     [Header("ホバー時の設定")] [SerializeField] private Ease hoverEase = Ease.InOutSine;
@@ -139,6 +142,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         _rectTransform
             .DORotate(Vector3.zero, openDuration)
             .SetEase(openEase)
+            .SetDelay(openDelay)
             .OnUpdate(() =>
             {
                 float y = _rectTransform.localEulerAngles.y;
@@ -240,6 +244,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             ? ColorState.Player1
             : ColorState.Player2;
 
+
         Vector2Int rotatedSize = GetRotatedSize();
         int offsetX = rotatedSize.x / 2;
         int offsetY = rotatedSize.y / 2;
@@ -271,9 +276,9 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 }
 
                 // ボーダーを越えたマスは破棄
-                bool isDiscard = _currentTurn == TurnState.Player1
-                    ? boardY < borderY
-                    : boardY > borderY;
+                bool isDiscard = _iBoardInstance.IsFlipped
+                    ? (_currentTurn == TurnState.Player1 ? boardY > borderY : boardY < borderY)
+                    : (_currentTurn == TurnState.Player1 ? boardY < borderY : boardY > borderY);
 
                 _colorTiles.Add((grid, true, isDiscard));
 
@@ -325,6 +330,7 @@ public class CardInstance : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         if (_canDrop)
         {
+            SoundManager.Instance.PlaySE(SEType.PlaceBlock);
             List<Vector2Int> paintTilePositions = new();
             foreach (var (tile, isDiscard) in _lastPreviewTiles)
             {
