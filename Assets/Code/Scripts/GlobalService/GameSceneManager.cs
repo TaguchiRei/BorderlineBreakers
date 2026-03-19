@@ -72,10 +72,10 @@ public class GameSceneManager : MonoBehaviour
         await Task.Delay(TimeSpan.FromSeconds(fadeDuration));
     }
 
-    public async void LoadScene(InListSceneName sceneName)
+    public void LoadScene(InListSceneName sceneName)
     {
-        await FadeIn();
-        await SceneManager.LoadSceneAsync(sceneName.ToString());
+        FadeIn();
+        SceneManager.LoadScene(sceneName.ToString());
         FadeOut();
         switch (sceneName)
         {
