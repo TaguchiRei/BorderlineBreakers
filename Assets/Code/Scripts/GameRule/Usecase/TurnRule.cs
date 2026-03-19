@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
-using UsefulTools.AutoGenerate;
 using Random = UnityEngine.Random;
 
 [Serializable]
@@ -147,7 +146,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
         if (DiscardedTiles >= _inGameSpecialCount)
         {
-            seq.AppendCallback(ShowSpecialSeq);
+            seq.AppendCallback(() => ShowSpecialSeq(seq));
             seq.AppendInterval(2.5f);
             _player1DiscardedCount = 0;
             _player2DiscardedCount = 0;
@@ -234,50 +233,86 @@ public class TurnRule : IUpdateRule, ITurnManagement
         UpdateUI();
     }
 
-    private void ShowSpecialSeq()
+    private void ShowSpecialSeq(Sequence parentSeq)
     {
-        SoundManager.Instance.PlaySE(SEType.SpecialAction);
-        int a = Random.Range(0, 5);
-        string text;
-        Color color;
+        int a = Random.Range(0, 6);
+        string text = string.Empty;
+        Color color = default;
 
-        if (a == 0)
+        switch (a)
         {
-            // 相手の最前列1行を全消去
-            ColorState opponent = _turnState == TurnState.Player1 ? ColorState.Player2 : ColorState.Player1;
-            _boardSurfaceRule.ClearFrontLines(opponent, 1);
-            text = "相手の最前列マスが消えた！";
-            color = Color.yellow;
-        }
-        else if (a == 1)
-        {
-            // 次のボーダーライン進行数が２になる
-            _boardSurfaceRule.NextBorderMoveBonus = 2;
-            text = "次の境界線は危険だ！";
-            color = Color.red;
-        }
-        else if (a == 2)
-        {
-            // 自身の最前列1行を半分消去（左右ランダム）
-            ColorState self = _turnState == TurnState.Player1 ? ColorState.Player1 : ColorState.Player2;
-            bool clearRight = Random.Range(0, 2) == 0;
-            _boardSurfaceRule.ClearFrontLines(self, 1, halfClear: true, clearRight: clearRight);
-            text = "自分の最前列マスが消えた！";
-            color = Color.red;
-        }
-        else if (a == 3)
-        {
-            // 次のターンのプレイヤーの手札枚数を半減
-            _deckRule.NextTurnHalfHand = true;
-            text = "相手はうっかり手札を落とした!";
-            color = Color.green;
-        }
-        else
-        {
-            // 次のボーダーライン進行数が-1になる（ペナルティ）
-            _boardSurfaceRule.NextBorderMoveBonus = -1;
-            text = "一歩進んで二歩下がる";
-            color = Color.red;
+            case 0:
+                // 相手の最前列1行を全消去
+                ColorState opponent = _turnState == TurnState.Player1 ? ColorState.Player2 : ColorState.Player1;
+                _boardSurfaceRule.ClearFrontLines(opponent, 1);
+                text = "相手の最前列マスが消えた！";
+                color = Color.yellow;
+                break;
+            case 1:
+                // 次のボーダーライン進行数が２になる
+                _boardSurfaceRule.NextBorderMoveBonus = 3;
+                text = "次の境界線は危険だ！";
+                color = Color.red;
+                break;
+            case 2:
+                // 自身の最前列1行を半分消去（左右ランダム）
+                ColorState self = _turnState == TurnState.Player1 ? ColorState.Player1 : ColorState.Player2;
+                bool clearRight = Random.Range(0, 2) == 0;
+                _boardSurfaceRule.ClearFrontLines(self, 1, halfClear: true, clearRight: clearRight);
+                text = "自分の最前列マスが消えた！";
+                color = Color.red;
+                break;
+            case 3:
+                // 次のターンのプレイヤーの手札枚数を半減
+                _deckRule.NextTurnHalfHand = true;
+                text = "相手はうっかり手札を落とした!";
+                color = Color.green;
+                break;
+            case 4:
+                // 次のボーダーライン進行数が-1になる（ペナルティ）
+                _boardSurfaceRule.NextBorderMoveBonus = -1;
+                text = "一歩進んで二歩下がる";
+                color = Color.red;
+                break;
+            case 5:
+                switch (_boardSurfaceRule.BorderOrigin)
+                {
+                    case 0:
+                        break;
+                    case > 0:
+                        text = "形勢逆転";
+                        color = Color.red;
+                        for (int i = 0; i < 3; i++)
+                        {
+                            for (int j = 0; j < 3; j++)
+                            {
+                                _boardSurfaceRule.MoveBorder(false, ref parentSeq);
+                            }
+                        }
+
+                        break;
+                    case < 0:
+                        text = "盛者必衰";
+                        color = Color.red;
+                        for (int i = 0; i < 3; i++)
+                        {
+                            Sequence seq = DOTween.Sequence();
+                            for (int j = 0; j < 3; j++)
+                            {
+                                _boardSurfaceRule.MoveBorder(true, ref parentSeq);
+                            }
+                        }
+
+                        break;
+                }
+
+                break;
+
+            default:
+                _boardSurfaceRule.NextBorderMoveBonus = 2;
+                text = "士気上昇";
+                color = Color.black;
+                break;
         }
 
         _inGameEffector.ShowAnyTextAnimation(text, color);
