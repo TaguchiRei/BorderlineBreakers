@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
+using Unity.Mathematics;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -12,19 +13,44 @@ public class TurnRule : IUpdateRule, ITurnManagement
     public TurnState CurrentTurn => _turnState;
     public RuleState State { get; }
     public event Action<RuleState> OnGameEndAction;
-    [Header("Normalモード")] [SerializeField] private int _turnLimit = 15;
-    [SerializeField] private int _specialCount = 15;
-    [Header("Herdモード")] [SerializeField] private int _turnLimitHerd = 30;
-    [SerializeField] private int _specialCountHerd = 10;
 
-    [SerializeField] private InputDispatcher _inputDispatcher;
-    [SerializeField] private TimeRule _timeRule;
-    [SerializeField] private BoardSurfaceRule _boardSurfaceRule;
-    [SerializeField] private Color _defaultColor = Color.white;
-    [SerializeField] private Color _player1Color = Color.red;
-    [SerializeField] private Color _player2Color = Color.blue;
-    [SerializeField] private DeckRule _deckRule;
-    [SerializeField] private InGameEffector _inGameEffector;
+    [Header("Normalモード")]
+    [SerializeField]
+    private int _turnLimit = 15;
+
+    [SerializeField]
+    private int _specialCount = 15;
+
+    [Header("Herdモード")]
+    [SerializeField]
+    private int _turnLimitHerd = 30;
+
+    [SerializeField]
+    private int _specialCountHerd = 10;
+
+    [SerializeField]
+    private InputDispatcher _inputDispatcher;
+
+    [SerializeField]
+    private TimeRule _timeRule;
+
+    [SerializeField]
+    private BoardSurfaceRule _boardSurfaceRule;
+
+    [SerializeField]
+    private Color _defaultColor = Color.white;
+
+    [SerializeField]
+    private Color _player1Color = Color.red;
+
+    [SerializeField]
+    private Color _player2Color = Color.blue;
+
+    [SerializeField]
+    private DeckRule _deckRule;
+
+    [SerializeField]
+    private InGameEffector _inGameEffector;
 
     private TurnState _turnState;
     private int _turnCount;
@@ -103,7 +129,28 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
         _timeRule.Update();
         _inGameUIController.UpdateRemainTileCount(Mathf.Max(_inGameSpecialCount - DiscardedTiles, 0));
-        //_inGameUIController.UpdateColorBar((float)_player1DiscardedCount /(_player1DiscardedCount + _player2DiscardedCount));
+
+        var counts = _boardSurfaceRule.GetBorderColorCount();
+        var redPower = counts.Item1 + _player1DiscardedCount / 2;
+        var bluePower = counts.Item2 + _player2DiscardedCount / 2;
+
+        float ratio;
+        if (redPower > 0)
+        {
+            ratio = (float)redPower / (redPower + bluePower);
+        }
+        else if (bluePower > 0)
+        {
+            // blueのみ
+            ratio = 0f;
+        }
+        else
+        {
+            // 両者0のとき
+            ratio = 0.5f;
+        }
+        
+        _inGameUIController.UpdateColorBar(ratio);
     }
 
     public void SetCard(List<Vector2Int> positions, int id)
@@ -144,7 +191,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
         if (DiscardedTiles >= _inGameSpecialCount)
         {
-            ShowSpecialSeq(seq);
+            seq.AppendCallback(() => ShowSpecialSeq(seq));
             seq.AppendInterval(2.5f);
             _player1DiscardedCount = 0;
             _player2DiscardedCount = 0;
@@ -241,16 +288,17 @@ public class TurnRule : IUpdateRule, ITurnManagement
         if (_boardSurfaceRule.BorderOriginHeight == 1 ||
             _boardSurfaceRule.BorderOriginHeight == _boardSurfaceRule.GridSize.y - 2)
         {
-            text = "九死に一生を得る";
-            color = Color.gold;
-            bool up = _boardSurfaceRule.BorderOrigin < 0;
-            int moveCount = Math.Abs(_boardSurfaceRule.BorderOrigin);
-            for (int i = 0; i < moveCount; i++)
+            if (a > A_MAX / 2)
             {
-                _boardSurfaceRule.MoveBorder(up, ref parentSeq);
+                text = "九死に一生を得る";
+                color = Color.gold;
+                bool up = _boardSurfaceRule.BorderOrigin > 0;
+                for (int i = 0; i < math.abs(_boardSurfaceRule.BorderOrigin); i++)
+                {
+                    _boardSurfaceRule.MoveBorder(up, ref parentSeq);
+                    parentSeq.AppendInterval(0.2f);
+                }
             }
-
-            _inGameEffector.ShowAnyTextAnimation(text, color);
 
             return;
         }
@@ -258,65 +306,65 @@ public class TurnRule : IUpdateRule, ITurnManagement
         switch (a)
         {
             case 0:
-                // 相手の最前列1行を全消去（即時実行）
+                // 相手の最前列1行を全消去
                 ColorState opponent = _turnState == TurnState.Player1 ? ColorState.Player2 : ColorState.Player1;
                 _boardSurfaceRule.ClearFrontLines(opponent, 1);
                 text = "相手の最前列マスが消えた！";
                 color = Color.yellow;
                 break;
-
             case 1:
-                // フラグ設定（即時実行）
+                // 次のボーダーライン進行数が２になる
                 _boardSurfaceRule.NextBorderMoveBonus = 3;
-                text = "今が好機！";
+                text = "今が好期！";
                 color = Color.red;
                 break;
-
             case 2:
-                // 自身の最前列1行を半分消去（即時実行）
+                // 自身の最前列1行を半分消去（左右ランダム）
                 ColorState self = _turnState == TurnState.Player1 ? ColorState.Player1 : ColorState.Player2;
                 bool clearRight = Random.Range(0, 2) == 0;
                 _boardSurfaceRule.ClearFrontLines(self, 1, halfClear: true, clearRight: clearRight);
                 text = "自分の最前列マスが消えた！";
                 color = Color.red;
                 break;
-
             case 3:
-                // フラグ設定（即時実行）
+                // 次のターンのプレイヤーの手札枚数を半減
                 _deckRule.NextTurnHalfHand = true;
                 text = "相手はうっかり手札を落とした!";
                 color = Color.green;
                 break;
-
             case 4:
-                // フラグ設定（即時実行）
+                // 次のボーダーライン進行数が-1になる（ペナルティ）
                 _boardSurfaceRule.NextBorderMoveBonus = -1;
                 text = "一歩進んで二歩下がる";
                 color = Color.red;
                 break;
-
             case 5:
                 switch (_boardSurfaceRule.BorderOrigin)
                 {
                     case 0:
                         break;
-
                     case > 0:
                         text = "形勢逆転";
                         color = Color.blue;
-                        for (int i = 0; i < 4; i++)
+                        for (int i = 0; i < 2; i++)
                         {
-                            _boardSurfaceRule.MoveBorder(false, ref parentSeq);
+                            for (int j = 0; j < 2; j++)
+                            {
+                                _boardSurfaceRule.MoveBorder(false, ref parentSeq);
+                            }
                         }
 
                         break;
-
                     case < 0:
                         text = "盛者必滅";
                         color = Color.red;
-                        for (int i = 0; i < 4; i++)
+                        for (int i = 0; i < 2; i++)
                         {
-                            _boardSurfaceRule.MoveBorder(true, ref parentSeq);
+                            Sequence seq = DOTween.Sequence();
+                            for (int j = 0; j < 2; j++)
+                            {
+                                _boardSurfaceRule.MoveBorder(true, ref parentSeq);
+                            }
                         }
 
                         break;
@@ -325,13 +373,12 @@ public class TurnRule : IUpdateRule, ITurnManagement
                 break;
 
             default:
-                // フラグ設定（即時実行）
                 _boardSurfaceRule.NextBorderMoveBonus = 2;
                 text = "士気上昇";
                 color = Color.black;
                 break;
         }
-        
+
         _inGameEffector.ShowAnyTextAnimation(text, color);
     }
 
