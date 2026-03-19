@@ -16,16 +16,14 @@ MonoBehaviour:
   - Type: 0
     Clip: {fileID: 8300000, guid: ede3178f97e97224eb8ad5ed225c7687, type: 3}
   - Type: 1
-    Clip: {fileID: 8300000, guid: 54bb0f5adb3382d4b9963a7bd913fe3f, type: 3}
-  - Type: 2
     Clip: {fileID: 8300000, guid: 6cd78fe4c7a9bfa44807ead15bbe2806, type: 3}
-  - Type: 3
+  - Type: 2
     Clip: {fileID: 8300000, guid: 00d1fcb1f55bcc94b9f283c2fa948f2d, type: 3}
-  - Type: 4
+  - Type: 3
     Clip: {fileID: 8300000, guid: dec53749eb7b39f4da586052ef08c243, type: 3}
-  - Type: 5
+  - Type: 4
     Clip: {fileID: 8300000, guid: dfb2adc0d4fe6994ab5f5cb3f9465ea8, type: 3}
-  - Type: 6
+  - Type: 5
     Clip: {fileID: 8300000, guid: 3b8660e606c95ad4f971f326373846ad, type: 3}
-  - Type: 7
+  - Type: 6
     Clip: {fileID: 8300000, guid: 7bd05c0dd00e8234dab2e2c87dfb3e4c, type: 3}

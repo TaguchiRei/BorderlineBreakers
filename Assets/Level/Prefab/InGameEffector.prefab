@@ -732,7 +732,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2296376974004034964
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1518,7 +1518,6 @@ MonoBehaviour:
     BelowText: 2P
     AboveFont: {fileID: 11400000, guid: 0b563be6636b5b04c98177ed90c7113b, type: 2}
     BelowFont: {fileID: 11400000, guid: 0b563be6636b5b04c98177ed90c7113b, type: 2}
-  useCountDown: 0
 --- !u!95 &1215323774997657248
 Animator:
   serializedVersion: 7

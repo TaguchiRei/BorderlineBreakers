@@ -14,29 +14,43 @@ public class TurnRule : IUpdateRule, ITurnManagement
     public RuleState State { get; }
     public event Action<RuleState> OnGameEndAction;
 
-    [Header("Normalモード")] [SerializeField] private int _turnLimit = 15;
+    [Header("Normalモード")]
+    [SerializeField]
+    private int _turnLimit = 15;
 
-    [SerializeField] private int _specialCount = 15;
+    [SerializeField]
+    private int _specialCount = 15;
 
-    [Header("Herdモード")] [SerializeField] private int _turnLimitHerd = 30;
+    [Header("Herdモード")]
+    [SerializeField]
+    private int _turnLimitHerd = 30;
 
-    [SerializeField] private int _specialCountHerd = 10;
+    [SerializeField]
+    private int _specialCountHerd = 10;
 
-    [SerializeField] private InputDispatcher _inputDispatcher;
+    [SerializeField]
+    private InputDispatcher _inputDispatcher;
 
-    [SerializeField] private TimeRule _timeRule;
+    [SerializeField]
+    private TimeRule _timeRule;
 
-    [SerializeField] private BoardSurfaceRule _boardSurfaceRule;
+    [SerializeField]
+    private BoardSurfaceRule _boardSurfaceRule;
 
-    [SerializeField] private Color _defaultColor = Color.white;
+    [SerializeField]
+    private Color _defaultColor = Color.white;
 
-    [SerializeField] private Color _player1Color = Color.red;
+    [SerializeField]
+    private Color _player1Color = Color.red;
 
-    [SerializeField] private Color _player2Color = Color.blue;
+    [SerializeField]
+    private Color _player2Color = Color.blue;
 
-    [SerializeField] private DeckRule _deckRule;
+    [SerializeField]
+    private DeckRule _deckRule;
 
-    [SerializeField] private InGameEffector _inGameEffector;
+    [SerializeField]
+    private InGameEffector _inGameEffector;
 
     private TurnState _turnState;
     private int _turnCount;
@@ -177,7 +191,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
         if (DiscardedTiles >= _inGameSpecialCount)
         {
-            ShowSpecialSeq(seq);
+            seq.AppendCallback(() => ShowSpecialSeq(seq));
             seq.AppendInterval(2.5f);
             _player1DiscardedCount = 0;
             _player2DiscardedCount = 0;
@@ -274,18 +288,14 @@ public class TurnRule : IUpdateRule, ITurnManagement
         if (_boardSurfaceRule.BorderOriginHeight == 1 ||
             _boardSurfaceRule.BorderOriginHeight == _boardSurfaceRule.GridSize.y - 2)
         {
-            if (a > A_MAX / 2)
+            text = "九死に一生を得る";
+            color = Color.gold;
+            bool up = _boardSurfaceRule.BorderOrigin > 0;
+            for (int i = 0; i < math.abs(_boardSurfaceRule.BorderOrigin); i++)
             {
-                text = "九死に一生を得る";
-                color = Color.gold;
-                bool up = _boardSurfaceRule.BorderOrigin > 0;
-                for (int i = 0; i < math.abs(_boardSurfaceRule.BorderOrigin); i++)
-                {
-                    _boardSurfaceRule.MoveBorder(up, ref parentSeq);
-                }
+                _boardSurfaceRule.MoveBorder(up, ref parentSeq);
             }
 
-            _inGameEffector.ShowAnyTextAnimation(text, color);
             return;
         }
 
@@ -345,6 +355,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
                         color = Color.red;
                         for (int i = 0; i < 2; i++)
                         {
+
                             _boardSurfaceRule.MoveBorder(true, ref parentSeq);
                         }
 
