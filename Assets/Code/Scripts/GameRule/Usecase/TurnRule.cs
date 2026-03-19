@@ -251,7 +251,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
             case 1:
                 // 次のボーダーライン進行数が２になる
                 _boardSurfaceRule.NextBorderMoveBonus = 3;
-                text = "次の境界線は危険だ！";
+                text = "今が好期！";
                 color = Color.red;
                 break;
             case 2:
@@ -282,9 +282,9 @@ public class TurnRule : IUpdateRule, ITurnManagement
                     case > 0:
                         text = "形勢逆転";
                         color = Color.red;
-                        for (int i = 0; i < 3; i++)
+                        for (int i = 0; i < 2; i++)
                         {
-                            for (int j = 0; j < 3; j++)
+                            for (int j = 0; j < 2; j++)
                             {
                                 _boardSurfaceRule.MoveBorder(false, ref parentSeq);
                             }
@@ -294,10 +294,10 @@ public class TurnRule : IUpdateRule, ITurnManagement
                     case < 0:
                         text = "盛者必衰";
                         color = Color.red;
-                        for (int i = 0; i < 3; i++)
+                        for (int i = 0; i < 2; i++)
                         {
                             Sequence seq = DOTween.Sequence();
-                            for (int j = 0; j < 3; j++)
+                            for (int j = 0; j < 2; j++)
                             {
                                 _boardSurfaceRule.MoveBorder(true, ref parentSeq);
                             }
