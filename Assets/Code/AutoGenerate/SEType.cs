@@ -5,6 +5,7 @@ namespace UsefulTools.AutoGenerate
     public enum SEType
     {
         ButtonClick,
+        CountDown,
         MoveBorder,
         OpenCard,
         PlaceBlock,
