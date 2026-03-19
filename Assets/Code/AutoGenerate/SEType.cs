@@ -10,7 +10,6 @@ namespace UsefulTools.AutoGenerate
         OpenCard,
         PlaceBlock,
         RotateGrid,
-        SpecialAction,
         UseBomb
     }
 }
