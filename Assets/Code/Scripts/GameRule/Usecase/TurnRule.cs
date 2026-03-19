@@ -282,7 +282,6 @@ public class TurnRule : IUpdateRule, ITurnManagement
                 for (int i = 0; i < math.abs(_boardSurfaceRule.BorderOrigin); i++)
                 {
                     _boardSurfaceRule.MoveBorder(up, ref parentSeq);
-                    parentSeq.AppendInterval(0.2f);
                 }
             }
 
