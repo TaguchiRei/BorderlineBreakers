@@ -30,6 +30,11 @@ public class InGameEffector : MonoBehaviour
         public TMP_FontAsset BelowFont;
     }
 
+    private void Start()
+    {
+        CountDown();
+    }
+
     [MethodExecutor("Result")]
     private async void ResultTest()
     {
@@ -91,6 +96,11 @@ public class InGameEffector : MonoBehaviour
         _bannerText.text = text;
         _bannerText.color = color;
         _animator.SetTrigger("NextTurn");
+    }
+
+    public void CountDown()
+    {
+        _animator.SetTrigger("CountDown");
     }
 
     public void ReplayButton()
