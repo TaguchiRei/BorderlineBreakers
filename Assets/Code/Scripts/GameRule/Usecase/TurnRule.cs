@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
+using UsefulTools.AutoGenerate;
 using Random = UnityEngine.Random;
 
 [Serializable]
@@ -235,6 +236,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     private void ShowSpecialSeq()
     {
+        SoundManager.Instance.PlaySE(SEType.SpecialAction);
         int a = Random.Range(0, 5);
         string text;
         Color color;
