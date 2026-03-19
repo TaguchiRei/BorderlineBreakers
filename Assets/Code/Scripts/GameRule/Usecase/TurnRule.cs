@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
+using Unity.Mathematics;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -81,10 +82,6 @@ public class TurnRule : IUpdateRule, ITurnManagement
             _player2DiscardedCount++;
             _player2NearDiscarded++;
         }
-
-        _inGameUIController.UpdateRemainTileCount(Mathf.Max(_inGameSpecialCount - DiscardedTiles, 0));
-        _inGameUIController.UpdateColorBar((float)_player1DiscardedCount /
-                                           (_player1DiscardedCount + _player2DiscardedCount));
     }
 
     public void Pause()
@@ -106,6 +103,9 @@ public class TurnRule : IUpdateRule, ITurnManagement
         _boardSurfaceRule.ChangeColor(new(2, 0), ColorState.Player2);
         _boardSurfaceRule.ChangeColor(new(2, 10), ColorState.Player1);
         _timeRule.Update();
+        _inGameUIController.UpdateRemainTileCount(Mathf.Max(_inGameSpecialCount - DiscardedTiles, 0));
+        _inGameUIController.UpdateColorBar((float)_player1DiscardedCount /
+                                           (_player1DiscardedCount + _player2DiscardedCount));
     }
 
     public void SetCard(List<Vector2Int> positions, int id)
@@ -235,9 +235,28 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
     private void ShowSpecialSeq(Sequence parentSeq)
     {
-        int a = Random.Range(0, 6);
+        const int A_MAX = 6;
+        int a = Random.Range(0, A_MAX);
         string text = string.Empty;
         Color color = default;
+
+        if (_boardSurfaceRule.BorderOriginHeight == 1 ||
+            _boardSurfaceRule.BorderOriginHeight == _boardSurfaceRule.GridSize.y - 2)
+        {
+            if (a > A_MAX / 2)
+            {
+                text = "九死に一生を得る";
+                color = Color.gold;
+                bool up = _boardSurfaceRule.BorderOrigin > 0;
+                for (int i = 0; i < math.abs(_boardSurfaceRule.BorderOrigin); i++)
+                {
+                    _boardSurfaceRule.MoveBorder(up, ref parentSeq);
+                    parentSeq.AppendInterval(0.2f);
+                }
+            }
+
+            return;
+        }
 
         switch (a)
         {
@@ -281,7 +300,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
                         break;
                     case > 0:
                         text = "形勢逆転";
-                        color = Color.red;
+                        color = Color.blue;
                         for (int i = 0; i < 3; i++)
                         {
                             for (int j = 0; j < 3; j++)
@@ -292,7 +311,7 @@ public class TurnRule : IUpdateRule, ITurnManagement
 
                         break;
                     case < 0:
-                        text = "盛者必衰";
+                        text = "盛者必滅";
                         color = Color.red;
                         for (int i = 0; i < 3; i++)
                         {
